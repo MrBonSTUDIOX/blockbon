@@ -1,0 +1,2586 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="bb-build" content="single-20261129">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050a1c">
+<meta name="color-scheme" content="dark">
+<title>Block Bon</title>
+<link rel="icon" href="images/studio-logo.png">
+<style>
+/* =====================================================================
+ * SECTION 1 — CSS (all game styles)
+ * ===================================================================== */
+/* BLOCK BON — main styles. Palette: navy background, dark blue panels, bright blocks, red horror, green success. */
+:root{
+  --bg0:#030816; --bg1:#07173a; --panel:#0b1a42; --panel2:#10265c; --line:#2358c4; --glow:#2f7bff;
+  --text:#fff; --muted:#8fa8d8; --red:#ff1f2d; --green:#2fdc78;
+  --board:min(calc(100vw - 24px), calc(100vh - 372px), 620px);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --title:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+}
+@supports (height:100dvh){:root{--board:min(calc(100vw - 24px), calc(100dvh - 372px), 620px)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg0);color:var(--text);font-family:var(--font);
+  overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:radial-gradient(120% 80% at 50% 0%,#0b2358 0,#061230 45%,#030816 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.q-low body::after,body.q-low::after{display:none}
+[hidden]{display:none!important}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+button{font-family:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:fixed;inset:0;z-index:1}
+.screen{position:absolute;inset:0;display:none;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.screen.active{display:flex;flex-direction:column;animation:fadeIn .3s ease-out}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- buttons ---------- */
+.btn{appearance:none;-webkit-appearance:none;border:2px solid var(--line);color:#fff;cursor:pointer;
+  background:linear-gradient(#112a63,#0a1a46);font:800 17px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;
+  padding:16px 26px;border-radius:14px;box-shadow:0 0 16px rgba(47,123,255,.22),inset 0 0 12px rgba(47,123,255,.14);
+  transition:transform .12s,box-shadow .2s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{box-shadow:0 0 24px rgba(47,123,255,.45),inset 0 0 14px rgba(47,123,255,.25);filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.icon-btn:focus-visible,.chip:focus-visible{outline:3px solid #8fc0ff;outline-offset:2px}
+.btn-primary{background:linear-gradient(#3585ff,#1b52cc);border-color:#79b0ff}
+.btn-danger{background:linear-gradient(#c01c2c,#7c0d19);border-color:#ff5a68;box-shadow:0 0 16px rgba(255,31,45,.3)}
+.btn-xl{min-width:min(78vw,320px);font-size:20px;padding:19px 28px}
+.btn-small{padding:11px 16px;font-size:13px;letter-spacing:.1em}
+.icon-btn{appearance:none;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:linear-gradient(#112a63,#0a1a46);color:#fff;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
+.icon-btn i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fff}
+.icon-btn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn.depleted{opacity:.6}
+
+/* ---------- lobby ---------- */
+.lobby-top{display:flex;justify-content:flex-start}
+.chip{appearance:none;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:40px;border:2px solid var(--line);
+  background:rgba(11,26,66,.85);color:#fff;cursor:pointer;text-align:left}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #3a78e8;flex:none}
+.avatar.big{width:84px;height:84px}
+.chip-text{display:flex;flex-direction:column;gap:3px}
+.chip-text b{font-size:15px;letter-spacing:.02em}
+.chip-text small{display:flex;align-items:center;gap:5px;color:#ffd36a;font-size:13px;font-weight:700}
+.lobby-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.title{margin:0 0 42px;font:900 clamp(44px,13vw,88px)/1 var(--title);letter-spacing:.04em;text-align:center;color:#2e8dff;
+  text-shadow:0 0 20px rgba(47,140,255,.75),2px 0 0 rgba(255,40,90,.35),-2px 0 0 rgba(40,220,255,.35),0 4px 0 #0e3a95;animation:titlePulse 4s ease-in-out infinite}
+.lobby-buttons{display:flex;flex-direction:column;gap:16px;align-items:center}
+.lobby-bottom{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.12em;font-size:14px;color:#cfe0ff}
+.brand img,.p-brand img{width:34px;height:34px;border-radius:50%;background:#fff}
+.subtitle{margin:0;font-size:13px;color:var(--muted);letter-spacing:.05em;max-width:90vw}
+
+/* ---------- game ---------- */
+#screen-game{touch-action:none}
+#screen-game.active{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.g-info{position:relative;width:var(--board);flex:none}
+.g-info .icon-btn{position:absolute;left:0;top:0;z-index:3}
+.g-head{text-align:center;padding-top:2px}
+.g-title{margin:0 0 6px;font:900 clamp(26px,8vw,44px)/1 var(--title);letter-spacing:.06em;color:#2e8dff;text-shadow:0 0 16px rgba(47,140,255,.7),0 3px 0 #0e3a95}
+.g-level{font-size:14px;letter-spacing:.3em;color:#7ea6ec;font-weight:600}
+.g-score{font-size:clamp(24px,7vw,34px);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.g-score .sep{color:#9bb5e6}
+.g-bar{height:10px;border-radius:6px;background:rgba(36,70,150,.45);margin:8px 0 4px;overflow:hidden}
+.g-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#2d7bff,#4be5ff);box-shadow:0 0 10px #2f7bff;transition:width .45s ease}
+.g-best{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.g-best b{color:#cfe0ff}
+.g-board-wrap{position:relative;flex:none;width:var(--board);height:var(--board)}
+.board{position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:100%;height:100%;border-radius:12px;overflow:hidden;
+  background:conic-gradient(#0a1738 25%,#060f28 0 50%,#0a1738 0 75%,#060f28 0) 0 0/20% 20%;
+  box-shadow:0 0 0 3px #2358c4,0 0 28px rgba(47,123,255,.45),inset 0 0 20px rgba(0,0,0,.5);touch-action:none}
+.cell{position:relative;min-width:0;min-height:0}
+.cell.f::before,.cell.ghost::before,.cell.hintghost::before,.pc.f::before{content:"";position:absolute;inset:7%;border-radius:24%;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--ca),var(--cb));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.22),0 2px 5px rgba(0,0,0,.45)}
+.cell.f::after,.cell.ghost::after,.cell.hintghost::after,.pc.f::after{content:"";position:absolute;left:22%;right:22%;top:14%;height:13%;border-radius:8px;background:rgba(255,255,255,.42)}
+.cell.ghost::before,.cell.ghost::after{opacity:.5}
+.cell.hintghost::before,.cell.hintghost::after{animation:hintPulse .9s ease-in-out infinite alternate}
+.cell.will::before{filter:brightness(1.55) saturate(1.2)}
+.cell.will{background:rgba(255,255,255,.1)}
+.cell.pop::before{animation:pop .26s ease-out}
+.cell.clearing::before,.cell.clearing::after{animation:clearAnim .32s ease-in var(--dl,0ms) forwards}
+.board.shake{animation:shake .34s}
+.c1{--ca:#4be584;--cb:#14a54f}.c2{--ca:#5aa6ff;--cb:#2160d6}.c3{--ca:#a77cff;--cb:#5b32c9}.c4{--ca:#ffb93a;--cb:#e07a00}
+.c5{--ca:#ff6cb0;--cb:#c9206f}.c6{--ca:#3fe6ec;--cb:#0f9aa8}.c7{--ca:#ffe85a;--cb:#d4a900}
+.popups{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:visible}
+.popup{position:absolute;font:900 clamp(22px,7vw,34px)/1 var(--title);color:#fff;white-space:nowrap;text-shadow:0 0 14px #2f7bff,0 3px 0 #0e3a95;animation:floatUp 1.05s ease-out forwards}
+
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:var(--board);flex:none}
+.slot{display:flex;align-items:center;justify-content:center;aspect-ratio:1.12/1;border-radius:16px;border:2px solid rgba(47,123,255,.4);
+  background:linear-gradient(rgba(11,26,66,.7),rgba(5,12,34,.7));touch-action:none;cursor:grab;transition:border-color .2s,box-shadow .2s}
+.slot.empty{cursor:default;opacity:.7}
+.slot.dragging .piece{opacity:.25}
+.slot.hinted{border-color:#ffe14d;box-shadow:0 0 22px rgba(255,225,77,.55);animation:slotPulse .8s ease-in-out infinite alternate}
+.slot.selected{border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.5)}
+.piece{display:grid;gap:0;pointer-events:none}
+.pc{display:block;position:relative}
+#drag-layer{position:fixed;inset:0;z-index:70;pointer-events:none}
+.piece.floating{position:fixed;left:0;top:0;will-change:transform;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.g-hint{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.btn-hint{min-width:min(70vw,280px);padding:14px 22px;font-size:16px;color:#e9f1ff}
+.btn-hint .ico{color:#ffe14d;width:22px;height:22px}
+.btn-hint em{font-style:normal;background:#2d7bff;border-radius:10px;padding:3px 9px;font-size:13px;letter-spacing:0}
+.hint-timer{font-size:12px;color:var(--muted);min-height:15px;letter-spacing:.05em}
+
+/* ---------- settings / profile panels ---------- */
+#screen-settings.active,#screen-profile.active{align-items:center;justify-content:center}
+.panel{width:min(100%,560px);max-height:100%;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:20px;
+  background:rgba(9,22,60,.88);border:2px solid var(--line);box-shadow:0 0 30px rgba(47,123,255,.25)}
+.panel.scroll{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.panel-head{display:flex;align-items:center;gap:14px}
+.panel-head h2{margin:0;font:900 22px/1 var(--title);letter-spacing:.12em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px}
+.row.col{flex-direction:column;align-items:stretch;gap:8px}
+.row label,.row .lbl{font-weight:700;letter-spacing:.04em;color:#dbe7ff}
+.row input[type=range]{flex:1;max-width:240px;accent-color:#2f7bff;height:28px}
+.row output{width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.note.warn{color:#ffb15a}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(7,18,50,.8)}
+.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);padding:12px 6px;font-weight:700;cursor:pointer;transition:background .15s}
+.seg button+button{border-left:1px solid rgba(47,123,255,.3)}
+.seg button.active{background:#2d7bff;color:#fff}
+.switch{appearance:none;width:54px;height:30px;border-radius:15px;border:2px solid var(--line);background:#0c1c48;position:relative;cursor:pointer;padding:0;transition:background .2s}
+.switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8fa8d8;transition:left .2s,background .2s}
+.switch.on{background:#1f5ed0}.switch.on i{left:27px;background:#fff}
+.p-card{display:flex;align-items:center;gap:16px;padding:12px;border-radius:16px;background:rgba(16,38,92,.6);border:1px solid rgba(47,123,255,.35)}
+.p-id{display:flex;flex-direction:column;gap:8px;min-width:0}
+.p-name{display:flex;align-items:center;font-size:20px;font-weight:800}
+.p-name span{color:#7ea6ec}
+.p-name input{background:transparent;border:0;border-bottom:2px dashed rgba(143,168,216,.5);color:#fff;font-weight:800;font-size:20px;width:11em;max-width:100%;padding:2px 2px;outline:none}
+.p-name input:focus{border-bottom-color:#4be5ff}
+.p-trophies{display:flex;align-items:center;gap:6px;color:#ffd36a;font-weight:700}
+.p-trophies b{color:#fff}
+.sub{margin:6px 0 -4px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#7ea6ec}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.stats div{background:rgba(16,38,92,.5);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.stats dt{font-size:11.5px;color:var(--muted)}.stats dd{margin:0;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.ach{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ach li{background:rgba(16,38,92,.35);border:1px solid rgba(47,123,255,.2);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;opacity:.5}
+.ach li.got{opacity:1;border-color:#ffd36a;background:rgba(255,211,106,.08)}
+.ach b{font-size:13.5px}.ach small{font-size:11.5px;color:var(--muted)}
+.gbox{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(16,38,92,.4);border:1px solid rgba(47,123,255,.25)}
+.g-user{display:flex;align-items:center;gap:12px}.g-user div{display:flex;flex-direction:column;min-width:0}
+.shop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.shop li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(10,24,64,.5)}
+.shop li div{display:flex;flex-direction:column;min-width:0}.shop small{color:var(--muted)}
+.g-user small{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.p-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;letter-spacing:.12em;font-size:13px;color:#cfe0ff;padding-top:4px}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(2,6,20,.78);backdrop-filter:blur(3px);padding:16px}
+.modal{width:min(100%,400px);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center;padding:24px 20px;border-radius:20px;
+  background:linear-gradient(#0d2158,#081638);border:2px solid var(--line);box-shadow:0 0 40px rgba(47,123,255,.35);animation:pop .3s ease-out}
+.modal h2{margin:0 0 6px;font:900 26px/1.1 var(--title);letter-spacing:.1em}
+.modal p{margin:0 0 6px;color:var(--muted);line-height:1.4}
+.modal.win h2{color:#ffe14d;text-shadow:0 0 18px rgba(255,225,77,.6)}
+.big-stat{display:flex;flex-direction:column;gap:4px;margin:2px 0}
+.big-stat small{color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.big-stat b{font-size:46px;font-variant-numeric:tabular-nums}
+.big-stat.sm b{font-size:26px;color:#cfe0ff}
+.levelup{position:fixed;left:0;right:0;top:34%;z-index:12;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;animation:levelBanner 1.7s ease-out forwards}
+.levelup b{font:900 clamp(28px,9vw,52px)/1 var(--title);letter-spacing:.08em;color:#6dff9f;text-shadow:0 0 22px rgba(47,220,120,.8),0 4px 0 #0a5a2c;padding:14px 22px;background:rgba(3,10,28,.7);border-radius:16px;border:2px solid #2fdc78;text-align:center}
+.levelup span{color:#cfffe0;letter-spacing:.3em;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);padding:12px 18px;border-radius:12px;
+  background:rgba(13,33,88,.96);border:2px solid var(--line);font-size:14px;text-align:center;animation:fadeIn .2s}
+
+/* ---------- MOVEMENT CHECK (no text, no head) ---------- */
+#mc-layer{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+#mc-layer.on{display:block}
+#mc-layer.on .mc-vignette{animation:mcFade 1.6s ease-out both,vig 1.3s ease-in-out 1.6s infinite alternate}
+#mc-layer.out{animation:mcOut .28s ease-in forwards}
+#mc-noise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;mix-blend-mode:screen;opacity:.05}
+.mc-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(120,0,12,.6) 100%)}
+.mc-star{position:absolute;transform:translate(-50%,-50%);animation:starIn .55s steps(1,end) both}
+.mc-star.gone{animation:starOut .26s ease-in forwards}
+.mc-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,50,60,.6);
+  background:radial-gradient(circle,rgba(255,0,20,.14) 0,rgba(90,0,12,.38) 100%);box-shadow:0 0 22px rgba(255,20,40,.45),inset 0 0 24px rgba(255,20,40,.22);
+  animation:ringPulse var(--d,3s) ease-in-out infinite}
+.mc-ring.r2{inset:-11px;border-width:1px;background:none;box-shadow:none;opacity:.55;animation:ringPulse var(--d,3s) ease-in-out -1s infinite reverse}
+.mc-star img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 7px #f00);animation:starPulse 1.5s ease-in-out infinite}
+.mc-slice{position:absolute;left:0;right:0;transform:translateX(var(--dx,0));background:rgba(255,0,40,.14);-webkit-backdrop-filter:invert(1) hue-rotate(160deg);backdrop-filter:invert(1) hue-rotate(160deg)}
+body.glitch1 #app,body.glitch1 #bg{transform:translateX(-9px) skewX(-1.6deg);filter:hue-rotate(40deg) saturate(1.7) contrast(1.15)}
+body.glitch2 #app,body.glitch2 #bg{transform:translate(7px,-3px) scaleY(1.015);filter:invert(.1) hue-rotate(-35deg) saturate(1.4)}
+body.glitch3 #app,body.glitch3 #bg{transform:translateX(12px) skewX(2.2deg);filter:saturate(2.3) brightness(1.35) contrast(1.2)}
+.q-low.glitch1 #app,.q-low.glitch2 #app,.q-low.glitch3 #app{filter:none}
+
+/* ---------- JUMPSCARE (exactly 1 s) ---------- */
+#jumpscare{position:fixed;inset:0;z-index:100;display:none;overflow:hidden;background:#000;pointer-events:auto}
+#jumpscare.on{display:block}
+.js-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#d00000 0,#4a0000 52%,#000 100%);animation:jsBg .1s steps(2) infinite}
+.js-head{position:absolute;left:50%;top:50%;width:min(100vw,86vh*.83);height:auto;transform:translate(-50%,-50%)}
+.js-main{z-index:3;animation:jsHead 1s linear both;filter:drop-shadow(0 0 36px #f00) saturate(1.35)}
+.q-high .js-main{filter:url(#bb-distort) drop-shadow(0 0 36px #f00) saturate(1.35)}
+.js-ghost-a,.js-ghost-b{z-index:2;mix-blend-mode:screen;opacity:.7}
+.js-ghost-a{filter:hue-rotate(170deg) saturate(2);animation:jsGhostA .1s steps(2) infinite}
+.js-ghost-b{filter:hue-rotate(-40deg) brightness(1.4);animation:jsGhostB .13s steps(2) infinite}
+.js-scan{position:absolute;inset:0;z-index:4;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 5px);animation:jsScan .2s linear infinite}
+.js-flash{position:absolute;inset:0;z-index:5;background:#ff1020;mix-blend-mode:screen;animation:jsFlash 1s steps(1) both}
+
+/* ---------- SURVIVAL CHALLENGES ---------- */
+#challenge{position:fixed;inset:0;z-index:30;display:none;color:#fff;touch-action:none;
+  background:radial-gradient(circle at 50% 32%,rgba(70,0,12,.94),rgba(8,0,10,.98) 70%)}
+#challenge.on{display:block;animation:chIn .45s ease-out}
+.ch-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(255,0,20,.18) 100%);animation:vig 1.4s ease-in-out infinite alternate}
+.ch-top{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:16px;right:16px;pointer-events:none;text-align:center;z-index:2}
+.ch-name{font:900 20px/1 var(--title);letter-spacing:.22em;color:#ff3b46;text-shadow:0 0 14px #f00}
+.ch-timer{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin:10px auto 0;max-width:520px;overflow:hidden}
+.ch-timer i{display:block;height:100%;background:#ff2030;transform-origin:left center;box-shadow:0 0 8px #f00}
+.ch-hint{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;margin:0;text-align:center;color:#ffb8be;font-size:14px;pointer-events:none;z-index:2}
+.ch-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:112px 16px 28px}
+
+.sk{display:flex;flex-direction:column;align-items:center;gap:14px}
+.sk-round{font-weight:800;letter-spacing:.2em;color:#ffb8be;font-size:14px}
+.sk-pips{display:flex;gap:10px}.sk-pips i{width:14px;height:14px;border-radius:50%;border:2px solid #ff4a56}
+.sk-pips i.cur{box-shadow:0 0 10px #f00}.sk-pips i.done{background:#2fdc78;border-color:#2fdc78;box-shadow:0 0 10px #2fdc78}
+.sk-canvas{width:min(78vw,52vh,330px);aspect-ratio:1;touch-action:none}
+.sk-btn{appearance:none;position:relative;width:min(72vw,248px);height:76px;border:0;padding:0;cursor:pointer;color:#fff;font:900 19px/1 var(--font);letter-spacing:.34em;touch-action:none;
+  --cut:16px;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+  background:linear-gradient(120deg,#ff6a74,#8c0816 45%,#ff2a3a);transition:transform .06s}
+.sk-btn::before{content:'';position:absolute;inset:3px;clip-path:inherit;background:linear-gradient(#2e0712,#12030a);transition:background .08s}
+.sk-btn::after{content:'';position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,70,85,.28),transparent);animation:btnSweep 2.2s ease-in-out infinite}
+.sk-btn span{position:relative;z-index:1;text-shadow:0 0 12px #f00;padding-left:.34em}
+.sk-btn:active{transform:scale(.96)}.sk-btn:active::before{background:linear-gradient(#a30c1c,#5a0610)}
+
+.tc{position:fixed;inset:0;touch-action:none}
+.tc-count{position:absolute;top:calc(env(safe-area-inset-top) + 124px);left:0;right:0;text-align:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 0 10px #f00;pointer-events:none}
+.tc-target{position:absolute;transform:translate(-50%,-50%);animation:tcIn .18s ease-out}
+.tc-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #ff2a3a;background:radial-gradient(circle,rgba(255,0,20,.2),rgba(90,0,12,.5));box-shadow:0 0 24px rgba(255,20,40,.65)}
+.tc-life{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.9);will-change:transform}
+.tc-target img{position:absolute;inset:15%;width:70%;height:70%;object-fit:contain;filter:drop-shadow(0 0 6px #f00)}
+.tc-target.pop{animation:tcPop .18s ease-out forwards}
+
+.cm{width:min(94vw,560px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.cm.hurt{animation:shake .3s}
+.cm-head{width:min(44vw,24vh,210px);height:auto;filter:drop-shadow(0 0 18px rgba(255,0,20,.7))}
+.cm-info{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px}
+.cm-checks{display:flex;gap:7px;flex-wrap:wrap}.cm-checks i{width:14px;height:14px;border-radius:4px;border:2px solid #ff4a56}
+.cm-checks i.on{background:#2fdc78;border-color:#2fdc78;box-shadow:0 0 8px #2fdc78}
+.cm-mist{display:flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.12em;font-size:13px;color:#ffb8be}
+.cm-mist i{width:16px;height:16px;border-radius:50%;background:#ff2030;box-shadow:0 0 8px #f00}
+.cm-mist i.used{background:transparent;border:2px solid #ff4a56;box-shadow:none;opacity:.4}
+.cm-track{position:relative;width:100%;height:54px}
+.cm-line{position:absolute;left:0;right:0;top:50%;height:22px;margin-top:-11px;border-radius:12px;background:linear-gradient(#f01626,#a00a16);box-shadow:0 0 18px rgba(255,20,40,.7)}
+.cm-zone{position:absolute;top:50%;height:50px;margin-top:-25px;border:3px solid #ff3040;border-radius:12px;background:rgba(40,255,170,.28);box-shadow:0 0 14px rgba(40,255,170,.4);transition:background .12s}
+.cm-zone.ok{background:rgba(60,255,120,.75);border-color:#9bffc0}.cm-zone.bad{background:rgba(255,30,40,.55)}
+.cm-ind{position:absolute;left:0;top:50%;width:64px;height:auto;will-change:transform;filter:drop-shadow(0 0 8px #f00);z-index:2}
+.cm-btn{appearance:none;position:relative;width:116px;height:116px;border:0;border-radius:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;
+  background:linear-gradient(#ff4a58,#8d0916);box-shadow:0 8px 0 #45040b,0 16px 28px rgba(255,20,40,.45);transition:transform .06s,box-shadow .06s}
+.cm-btn::before{content:'';position:absolute;inset:9px;border-radius:20px;background:radial-gradient(circle at 50% 35%,#34091a,#12030a 80%);box-shadow:inset 0 0 0 2px rgba(255,100,110,.55)}
+.cm-btn svg{position:relative;width:64px;height:64px;overflow:visible}.cm-btn .rot{transform-origin:32px 32px;animation:spin 6s linear infinite}
+.cm-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #45040b,0 8px 16px rgba(255,20,40,.45)}.cm-btn:active::before{background:radial-gradient(circle at 50% 35%,#b01428,#5a0610 80%)}
+
+.ch-result{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:16px}
+.ch-result-head{position:absolute;width:min(80vw,420px);opacity:.13;filter:blur(1px)}
+.ch-result.bad .ch-result-head{animation:flicker .6s steps(3) infinite}
+.ch-result.bad{animation:glitchCard .5s steps(8)}
+.ch-result-card{position:relative;width:min(100%,400px);display:flex;flex-direction:column;gap:12px;text-align:center;padding:24px 20px;border-radius:18px;background:rgba(14,3,8,.92);border:2px solid #ff3040;box-shadow:0 0 40px rgba(255,20,40,.5)}
+.ch-result.ok .ch-result-card{border-color:var(--green);box-shadow:0 0 40px rgba(47,220,120,.5)}
+.ch-result h3{margin:0;font:900 24px/1.15 var(--title);letter-spacing:.08em;color:#ff4a56}.ch-result.ok h3{color:var(--green)}
+.ch-result p{margin:0;color:#ffd2d6;line-height:1.4}.ch-result .penalty{font-weight:800;color:#fff}
+
+.debug{position:fixed;left:6px;bottom:6px;z-index:60;display:flex;gap:4px;flex-wrap:wrap;max-width:60vw;opacity:.75}
+.debug button{font:700 11px var(--font);padding:5px 7px;border-radius:6px;border:1px solid #2358c4;background:#0a1a46;color:#fff}
+
+/* ---------- movement check extras ---------- */
+.mc-ping{position:absolute;inset:0;border-radius:50%;border:2px solid #ff3a48;animation:mcPing 1.1s ease-out 1 both}
+.mc-sweep{position:absolute;left:0;right:0;height:20%;top:-20%;background:linear-gradient(transparent,rgba(255,30,45,.22) 70%,rgba(255,130,140,.5) 98%,transparent);animation:mcSweep .8s linear forwards}
+.mc-black{position:absolute;inset:0;background:#000;opacity:.88}.mc-black.off{opacity:0}
+body.rgb #app,body.rgb #bg{filter:drop-shadow(-5px 0 0 rgba(255,0,40,.75)) drop-shadow(5px 0 0 rgba(0,220,255,.6))}
+.q-low.rgb #app,.q-low.rgb #bg{filter:none}
+body.mc-shake #app{animation:shake .24s linear}
+@keyframes mcPing{from{transform:scale(1);opacity:.9}to{transform:scale(2.7);opacity:0}}
+@keyframes mcSweep{to{top:100%}}
+@keyframes btnSweep{0%,35%{left:-45%}100%{left:115%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.lucky{position:fixed;left:0;right:0;top:42%;z-index:45;text-align:center;pointer-events:none;color:#ff4a56;text-shadow:0 0 18px #f00}
+.lucky b{font:900 clamp(22px,6vw,34px)/1.2 var(--title);letter-spacing:.18em}.lucky.on{animation:luckyIn 1.8s steps(12) both}
+@keyframes luckyIn{0%{opacity:0;transform:translateX(-14px) skewX(6deg)}10%{opacity:1;transform:translateX(10px)}20%{transform:none;filter:hue-rotate(60deg)}30%{filter:none}85%{opacity:1}100%{opacity:0}}
+
+/* ---------- keyframes ---------- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes clearAnim{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.18);filter:brightness(2.2)}100%{transform:scale(0);opacity:0}}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+@keyframes floatUp{0%{transform:translateY(10px) scale(.7);opacity:0}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{transform:translateY(-70px) scale(1);opacity:0}}
+@keyframes hintPulse{from{opacity:.35}to{opacity:.9}}
+@keyframes slotPulse{from{box-shadow:0 0 10px rgba(255,225,77,.3)}to{box-shadow:0 0 26px rgba(255,225,77,.8)}}
+@keyframes titlePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes levelBanner{0%{transform:scale(.7);opacity:0}12%{transform:scale(1.06);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+@keyframes mcFade{from{opacity:0}to{opacity:1}}
+@keyframes mcOut{to{opacity:0}}
+@keyframes vig{from{opacity:.75}to{opacity:1}}
+@keyframes starIn{0%{opacity:0}8%{opacity:1;transform:translate(-46%,-50%) scale(1.25)}16%{opacity:.2}24%{opacity:1;transform:translate(-53%,-48%) scale(.9) skewX(8deg)}36%{opacity:.4}48%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes starOut{0%{opacity:1}30%{opacity:.2;transform:translate(-48%,-50%) scale(1.1)}60%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+@keyframes starPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(4deg)}}
+@keyframes jsBg{0%{filter:brightness(1)}100%{filter:brightness(.45) hue-rotate(-8deg)}}
+@keyframes jsHead{
+  0%{transform:translate(-50%,-50%) scale(.35) rotate(-4deg)}8%{transform:translate(-50%,-50%) scale(1.05) rotate(2deg)}
+  16%{transform:translate(-46%,-52%) scale(1.12) rotate(-2deg)}24%{transform:translate(-54%,-49%) scale(1.1) rotate(3deg)}
+  32%{transform:translate(-50%,-53%) scale(1.18) rotate(-3deg)}40%{transform:translate(-47%,-47%) scale(1.15) rotate(1deg)}
+  48%{transform:translate(-53%,-51%) scale(1.22) rotate(-2deg)}56%{transform:translate(-50%,-48%) scale(1.2) rotate(4deg)}
+  64%{transform:translate(-45%,-52%) scale(1.27) rotate(-4deg)}72%{transform:translate(-55%,-50%) scale(1.25) rotate(2deg)}
+  80%{transform:translate(-50%,-54%) scale(1.32) rotate(-1deg)}88%{transform:translate(-48%,-47%) scale(1.3) rotate(3deg)}
+  100%{transform:translate(-50%,-50%) scale(1.4) rotate(0)}}
+@keyframes jsGhostA{0%{transform:translate(-53%,-50%) scale(1.04)}100%{transform:translate(-47%,-51%) scale(1.07)}}
+@keyframes jsGhostB{0%{transform:translate(-48%,-52%) scale(1.06)}100%{transform:translate(-52%,-48%) scale(1.02)}}
+@keyframes jsScan{from{background-position:0 0}to{background-position:0 5px}}
+@keyframes jsFlash{0%{opacity:.9}10%{opacity:0}20%{opacity:.7}30%{opacity:0}45%{opacity:.5}55%{opacity:0}70%{opacity:.4}80%{opacity:0}100%{opacity:0}}
+@keyframes chIn{from{opacity:0;filter:brightness(2)}to{opacity:1;filter:none}}
+@keyframes tcIn{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes tcPop{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+@keyframes flicker{0%{opacity:.05}33%{opacity:.25}66%{opacity:.1}100%{opacity:.2}}
+@keyframes glitchCard{0%{transform:translateX(-14px);filter:hue-rotate(60deg)}25%{transform:translateX(12px) skewX(4deg)}50%{transform:translateX(-8px);filter:invert(.2)}75%{transform:translateX(6px)}100%{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.title,.slot.hinted,.cell.hintghost::before{animation:none}}
+
+/* ---- responsive ---- */
+/* Responsive layouts: portrait phones (default in style.css), landscape phones, tablets / desktop. */
+
+/* Landscape on phones / short windows: info + hint | board | tray */
+@media (orientation:landscape) and (max-height:640px){
+  :root{--board:min(calc(100vh - 28px),52vw,620px)}
+  @supports (height:100dvh){:root{--board:min(calc(100dvh - 28px),52vw,620px)}}
+  #screen-game.active{display:grid;grid-template-columns:minmax(0,1fr) var(--board) minmax(0,1fr);grid-template-rows:1fr auto;
+    grid-template-areas:"info board tray" "hint board tray";align-items:center;justify-items:center;gap:8px 14px}
+  .g-info{grid-area:info;width:100%;align-self:end}
+  .g-board-wrap{grid-area:board}
+  .tray{grid-area:tray;grid-template-columns:1fr;width:min(100%,190px);gap:8px}
+  .slot{aspect-ratio:2.1/1}
+  .g-hint{grid-area:hint;align-self:start}
+  .g-title{font-size:clamp(22px,5vw,34px)}
+  .g-score{font-size:clamp(20px,4.5vw,28px)}
+  .btn-hint{min-width:0;width:100%;padding:11px 14px;font-size:13px}
+  .lobby-center{flex-direction:row;gap:7vw}
+  .title{margin:0;font-size:clamp(36px,9vw,64px)}
+  .modal{max-height:94vh;overflow:auto}
+  .ch-body{padding-top:96px}
+  .ch-hint{top:calc(env(safe-area-inset-top) + 52px);font-size:13px}
+  .cm{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px 22px;width:min(96vw,760px)}
+  .cm-head{width:min(22vw,24vh,130px)}
+  .cm-info{width:auto;flex-direction:column;align-items:flex-start}
+  .cm-track{flex:1 1 100%;order:3}
+  .cm-btn{order:4;width:84px;height:84px}
+  .sk{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .sk-canvas{width:min(60vh,300px)}
+  .tc-count{top:calc(env(safe-area-inset-top) + 76px)}
+}
+@media (max-width:360px){.btn{letter-spacing:.08em;padding:14px 18px}.stats,.ach{grid-template-columns:1fr}}
+
+/* Tablets / desktop: bigger board, roomier panels */
+@media (min-width:900px) and (min-height:700px){
+  :root{--board:min(calc(100vh - 340px),640px)}
+  @supports (height:100dvh){:root{--board:min(calc(100dvh - 340px),640px)}}
+  .tray{gap:16px}
+  .panel{padding:26px}
+  .g-title{font-size:48px}
+}
+@media (hover:none){.btn:hover{box-shadow:0 0 16px rgba(47,123,255,.22),inset 0 0 12px rgba(47,123,255,.14);filter:none}}
+
+/* ---- homepage logo (images/blockbon-logo.png) ---- */
+.title.has-logo{margin:0 0 34px;font-size:0;line-height:0;letter-spacing:0;animation:none;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:none;filter:none;width:min(88vw,560px)}
+.title .logo-plate{display:block;background:#fff;border-radius:18px;padding:clamp(8px,2.4vw,16px);box-shadow:0 0 0 2px var(--line),0 0 34px rgba(47,123,255,.45)}
+.title .logo-plate img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+@media (max-height:480px){.title.has-logo{width:min(52vh,420px);margin-bottom:12px}}
+
+</style>
+</head>
+<body class="q-high">
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main id="app">
+
+  <!-- ============ LOBBY ============ -->
+  <section id="screen-lobby" class="screen active">
+    <header class="lobby-top">
+      <button id="btn-profile" class="chip" type="button">
+        <img id="lobby-avatar" class="avatar" src="images/avatar-default.png" alt="" draggable="false">
+        <span class="chip-text">
+          <b id="lobby-name">@Player</b>
+          <small><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span id="lobby-trophies">0</span></small>
+        </span>
+      </button>
+    </header>
+
+    <div class="lobby-center">
+      <h1 class="title has-logo" aria-label="BLOCK BON by MrBon StudioX"><span class="logo-plate"><img src="images/blockbon-logo.png" alt="BLOCK BON by MrBon StudioX" draggable="false"></span></h1>
+      <div class="lobby-buttons">
+        <button id="btn-play" class="btn btn-primary btn-xl" type="button" data-i18n="play">ИГРАТЬ</button>
+        <button id="btn-settings" class="btn btn-xl" type="button" data-i18n="settings">НАСТРОЙКИ</button>
+      </div>
+    </div>
+
+    <footer class="lobby-bottom">
+      <div class="brand"><img src="images/studio-logo.png" alt="" draggable="false"><span>MrBon STUDIO X</span></div>
+      <p class="subtitle" data-i18n="subtitle"></p>
+    </footer>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="g-info">
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="Menu"><i></i><i></i><i></i></button>
+      <div class="g-head">
+        <h2 class="g-title">BLOCK BON</h2>
+        <div class="g-level" id="g-level"></div>
+        <div class="g-score"><span id="g-score">0</span><span class="sep"> / </span><span id="g-req">1000</span></div>
+        <div class="g-bar"><i id="g-bar"></i></div>
+        <div class="g-best"><span data-i18n="best">Рекорд</span>: <b id="g-best">0</b></div>
+      </div>
+    </div>
+
+    <div class="g-board-wrap"><div id="board" class="board"></div><div id="popups" class="popups"></div></div>
+
+    <div id="tray" class="tray">
+      <div class="slot" data-i="0"></div>
+      <div class="slot" data-i="1"></div>
+      <div class="slot" data-i="2"></div>
+    </div>
+
+    <div class="g-hint">
+      <button id="btn-hint" class="btn btn-hint" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+        <span data-i18n="hint">ПОДСКАЗКА</span>
+        <em id="hint-count">3</em>
+      </button>
+      <div id="hint-timer" class="hint-timer"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="screen-settings" class="screen">
+    <div class="panel scroll">
+      <header class="panel-head">
+        <button class="icon-btn back" data-action="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 data-i18n="settings">НАСТРОЙКИ</h2>
+      </header>
+
+      <div class="row"><label for="set-music" data-i18n="music">Музыка</label><input id="set-music" type="range" min="0" max="100" step="1"><output id="out-music"></output></div>
+      <div class="row"><label for="set-sfx" data-i18n="sfx">Эффекты</label><input id="set-sfx" type="range" min="0" max="100" step="1"><output id="out-sfx"></output></div>
+      <div class="row"><label for="set-mute" data-i18n="mute">Выключить звук</label><button id="set-mute" class="switch" type="button" role="switch" aria-checked="false"><i></i></button></div>
+      <p id="audio-status" class="note"></p>
+
+      <div class="row col"><span class="lbl" data-i18n="difficulty">Сложность</span>
+        <div class="seg" data-setting="difficulty">
+          <button type="button" data-v="easy" data-i18n="easy">Лёгкая</button>
+          <button type="button" data-v="normal" data-i18n="normal">Обычная</button>
+          <button type="button" data-v="hard" data-i18n="hard">Сложная</button>
+        </div>
+      </div>
+      <div class="row col"><span class="lbl" data-i18n="quality">Качество эффектов</span>
+        <div class="seg" data-setting="quality">
+          <button type="button" data-v="low" data-i18n="low">Низкое</button>
+          <button type="button" data-v="medium" data-i18n="medium">Среднее</button>
+          <button type="button" data-v="high" data-i18n="high">Высокое</button>
+        </div>
+      </div>
+      <div class="row col"><span class="lbl" data-i18n="language">Язык</span>
+        <div class="seg" data-setting="lang">
+          <button type="button" data-v="ru">Русский</button>
+          <button type="button" data-v="en">English</button>
+        </div>
+      </div>
+      <div class="row"><span class="lbl" data-i18n="fullscreen">Полный экран</span><button id="set-fs" class="btn btn-small" type="button" data-i18n="toggle">Вкл / выкл</button></div>
+      <div class="row"><span class="lbl" data-i18n="resetProgress">Сбросить прогресс</span><button id="set-reset" class="btn btn-small btn-danger" type="button" data-i18n="reset">Сбросить</button></div>
+      <p id="storage-status" class="note warn" hidden></p>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section id="screen-profile" class="screen">
+    <div class="panel scroll">
+      <header class="panel-head">
+        <button class="icon-btn back" data-action="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 data-i18n="profile">ПРОФИЛЬ</h2>
+      </header>
+
+      <div class="p-card">
+        <img id="p-avatar" class="avatar big" src="images/avatar-default.png" alt="" draggable="false">
+        <div class="p-id">
+          <div class="p-name"><span>@</span><input id="p-name" type="text" maxlength="16" spellcheck="false" autocomplete="off" aria-label="username"></div>
+          <div class="p-trophies"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span data-i18n="trophies">Трофеи</span>: <b id="p-trophies">0</b></div>
+        </div>
+      </div>
+
+      <h3 class="sub" data-i18n="stats">Статистика</h3>
+      <dl id="p-stats" class="stats"></dl>
+
+      <h3 class="sub" data-i18n="achievements">Достижения</h3>
+      <ul id="p-ach" class="ach"></ul>
+
+      <h3 class="sub" data-i18n="account">Аккаунт</h3>
+      <div id="g-box" class="gbox">
+        <div id="g-connected" hidden>
+          <div class="g-user"><img id="g-pic" class="avatar" alt="" referrerpolicy="no-referrer"><div><b id="g-user-name"></b><small id="g-user-mail"></small></div></div>
+          <p id="g-sync" class="note"></p>
+          <button id="btn-logout" class="btn btn-small btn-danger" type="button" hidden data-i18n="logout">Выйти</button>
+        </div>
+        <div id="g-signin" hidden>
+          <div id="g-btn-holder"></div>
+        </div>
+        <div id="shop" hidden>
+          <h3 class="sub" data-i18n="shop">Магазин</h3>
+          <ul id="shop-list" class="shop"></ul>
+        </div>
+        <p id="g-note" class="note"></p>
+        <p class="note" data-i18n="guestNote"></p>
+      </div>
+
+      <div class="p-brand"><img src="images/studio-logo.png" alt="" draggable="false"><span>MrBon STUDIO X</span></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="overlays">
+  <div id="ov-pause" class="overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="paused">ПАУЗА</h2>
+      <button id="pa-resume" class="btn btn-primary" type="button" data-i18n="resume">ПРОДОЛЖИТЬ</button>
+      <button id="pa-restart" class="btn" type="button" data-i18n="restart">ЗАНОВО</button>
+      <button id="pa-settings" class="btn" type="button" data-i18n="settings">НАСТРОЙКИ</button>
+      <button id="pa-lobby" class="btn" type="button" data-i18n="toLobby">В ЛОББИ</button>
+    </div>
+  </div>
+
+  <div id="ov-over" class="overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="gameOver">ИГРА ОКОНЧЕНА</h2>
+      <div class="big-stat"><small data-i18n="finalScore">Итоговый счёт</small><b id="go-score">0</b></div>
+      <div class="big-stat sm"><small data-i18n="bestScore">Лучший счёт</small><b id="go-best">0</b></div>
+      <button id="go-restart" class="btn btn-primary" type="button" data-i18n="restart">ЗАНОВО</button>
+      <button id="go-lobby" class="btn" type="button" data-i18n="toLobby">В ЛОББИ</button>
+    </div>
+  </div>
+
+  <div id="ov-win" class="overlay" hidden>
+    <div class="modal win">
+      <h2 data-i18n="victory">ПОБЕДА!</h2>
+      <p data-i18n="victoryText"></p>
+      <div class="big-stat"><small data-i18n="finalScore">Итоговый счёт</small><b id="win-score">0</b></div>
+      <button id="win-continue" class="btn btn-primary" type="button" data-i18n="keepPlaying">ИГРАТЬ ДАЛЬШЕ</button>
+      <button id="win-new" class="btn" type="button" data-i18n="newGame">НОВАЯ ИГРА</button>
+      <button id="win-lobby" class="btn" type="button" data-i18n="toLobby">В ЛОББИ</button>
+    </div>
+  </div>
+
+  <div id="ov-confirm" class="overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="resetProgress">Сбросить прогресс</h2>
+      <p data-i18n="resetConfirm"></p>
+      <button id="cf-yes" class="btn btn-danger" type="button" data-i18n="reset">Сбросить</button>
+      <button id="cf-no" class="btn" type="button" data-i18n="cancel">Отмена</button>
+    </div>
+  </div>
+
+  <div id="levelup" class="levelup" hidden><b data-i18n="levelCompleted">УРОВЕНЬ ПРОЙДЕН</b><span id="levelup-sub"></span></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="lucky" class="lucky" hidden><b data-i18n="lucky"></b></div>
+</div>
+
+<div id="drag-layer" aria-hidden="true"></div>
+
+<!-- Movement check layer: stars, vignette, noise. Never contains text. -->
+<div id="mc-layer" aria-hidden="true">
+  <canvas id="mc-noise"></canvas>
+  <div class="mc-vignette"></div>
+  <div id="mc-stars"></div>
+</div>
+
+<!-- Jumpscare -->
+<div id="jumpscare" aria-hidden="true" hidden>
+  <div class="js-bg"></div>
+  <img class="js-head js-ghost-a" src="images/mrbon-virus-head.png" alt="" draggable="false">
+  <img class="js-head js-ghost-b" src="images/mrbon-virus-head.png" alt="" draggable="false">
+  <img class="js-head js-main" src="images/mrbon-virus-head.png" alt="" draggable="false">
+  <div class="js-scan"></div>
+  <div class="js-flash"></div>
+</div>
+
+<!-- Survival challenges -->
+<div id="challenge" hidden>
+  <div class="ch-vignette"></div>
+  <div class="ch-top">
+    <div id="ch-name" class="ch-name"></div>
+    <div class="ch-timer"><i id="ch-timer"></i></div>
+  </div>
+  <p id="ch-hint" class="ch-hint"></p>
+  <div id="ch-body" class="ch-body"></div>
+  <div id="ch-result" class="ch-result" hidden>
+    <img class="ch-result-head" src="images/mrbon-virus-head.png" alt="" draggable="false">
+    <div class="ch-result-card">
+      <h3 id="cr-title"></h3>
+      <p id="cr-text"></p>
+      <p id="cr-penalty" class="penalty"></p>
+      <button id="cr-btn" class="btn btn-danger" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="bb-distort" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.18" numOctaves="1" seed="3" result="n">
+      <animate attributeName="baseFrequency" dur="0.25s" values="0.004 0.18;0.01 0.35;0.002 0.1;0.004 0.18" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<script>
+/* Load/boot diagnostics: stays invisible when everything is fine. If a script file did not load or crashed at start-up,
+ * a small banner names it, so a broken upload to GitHub Pages is obvious instead of "buttons do nothing". Tap it to close. */
+window.__bbFail = [];
+window.__bbDiag = function () {
+  var f = window.__bbFail, e = (window.BB && BB.bootErrors) || [], miss = !(window.BB && BB.booted);
+  if (!f.length && !e.length && !miss) return;
+  var d = document.getElementById('bb-diag');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'bb-diag';
+    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:10px 12px;border-radius:10px;background:#3a0a12;border:1px solid #ff4a56;color:#ffd9dc;font:12px/1.4 sans-serif;white-space:pre-wrap;word-break:break-word';
+    d.onclick = function () { d.parentNode && d.parentNode.removeChild(d); };
+    (document.body || document.documentElement).appendChild(d);
+  }
+  var t = 'Block Bon: ошибка запуска (нажмите, чтобы закрыть)\n';
+  if (f.length) t += 'Не загрузились файлы: ' + f.join(', ') + '\n';
+  if (miss && !f.length) t += 'Главный скрипт не запустился.\n';
+  if (e.length) t += 'Ошибки: ' + e.slice(0, 3).join(' | ') + '\n';
+  t += 'Проверьте, что рядом с index.html лежат папки images/ и sounds/, затем обновите страницу.';
+  d.textContent = t;
+};
+window.addEventListener('load', function () { setTimeout(window.__bbDiag, 700); });
+</script>
+
+<!-- =====================================================================
+  SECTION 3 — JAVASCRIPT. Each module is its own <script> block, in the original load order,
+  so one failing module can never stop the others (and the menu buttons keep working).
+  Order: config, utils, storage, i18n, audio, settings, google-auth, profile, blocks, board, levels,
+  hints, game, jumpscare, skill-check, tap-circle, control-minigame, challenges, virus, virus-events, background, main
+  ===================================================================== -->
+<script>
+/* ===== MODULE: js/config.js ===== */
+/* Block Bon — deployment configuration.
+ * Google sign-in, cloud saves and the shop only work when these two values are filled in.
+ * See server/README.md. Leave them empty to run as guest-only (local saves). */
+window.BB = window.BB || {};
+BB.Config = {
+  // OAuth 2.0 "Web application" Client ID from Google Cloud Console, e.g. "1234-abc.apps.googleusercontent.com"
+  GOOGLE_CLIENT_ID: '',
+  // Base URL of YOUR Block Bon server (the server/ folder), e.g. "https://api.example.com". No trailing slash needed.
+  // It verifies Google tokens, stores cloud saves and handles Stripe. Only PUBLIC values belong in this file —
+  // never put a Stripe key or any other secret here.
+  API_BASE: ''
+};
+
+</script>
+<script>
+/* ===== MODULE: js/utils.js ===== */
+/* Shared helpers: random, timers registry, rAF loop with dt. */
+(function (BB) {
+  'use strict';
+  BB.BUILD = 'single-20261129';   // must equal <meta name="bb-build"> in index.html; used to spot stale cached copies
+  const buf = new Uint32Array(1);
+  const rand = {
+    float() {
+      if (window.crypto && crypto.getRandomValues) { crypto.getRandomValues(buf); return buf[0] / 4294967296; }
+      return Math.random();
+    },
+    range(a, b) { return a + (b - a) * this.float(); },
+    int(a, b) { return Math.floor(this.range(a, b + 1)); },
+    pick(arr) { return arr[Math.floor(this.float() * arr.length)]; },
+    chance(p) { return this.float() < p; }
+  };
+  BB.rand = rand;
+  BB.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  BB.lerp = (a, b, t) => a + (b - a) * t;
+  BB.$ = (s, r) => (r || document).querySelector(s);
+  BB.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  BB.el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  BB.now = () => performance.now();
+
+  /* Timers registry: every timeout belongs to a group so events can clean up after themselves. */
+  const timers = new Map(); let tid = 0;
+  BB.Timers = {
+    set(fn, ms, group) {
+      const id = ++tid;
+      const h = setTimeout(() => { timers.delete(id); try { fn(); } catch (e) { console.error(e); } }, ms);
+      timers.set(id, { h, group: group || 'misc' });
+      return id;
+    },
+    clear(id) { const t = timers.get(id); if (t) { clearTimeout(t.h); timers.delete(id); } },
+    clearGroup(g) { for (const [id, t] of timers) if (t.group === g) { clearTimeout(t.h); timers.delete(id); } },
+    count(g) { let n = 0; for (const t of timers.values()) if (!g || t.group === g) n++; return n; }
+  };
+
+  /* rAF loop. Callbacks get dt in seconds (clamped so a hidden tab can never "skip" time). */
+  const cbs = new Map(); let lid = 0, raf = 0, last = 0;
+  function frame(t) {
+    raf = 0;
+    if (!cbs.size) return;
+    const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+    for (const [id, c] of Array.from(cbs)) { if (cbs.has(id)) { try { c.fn(dt, t); } catch (e) { console.error(e); } } }
+    if (cbs.size) raf = requestAnimationFrame(frame);
+  }
+  BB.Loop = {
+    add(fn, group) {
+      const id = ++lid; cbs.set(id, { fn, group: group || 'misc' });
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      return id;
+    },
+    remove(id) { cbs.delete(id); },
+    clearGroup(g) { for (const [id, c] of cbs) if (c.group === g) cbs.delete(id); },
+    count(g) { let n = 0; for (const c of cbs.values()) if (!g || c.group === g) n++; return n; }
+  };
+  BB.vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/storage.js ===== */
+/* Local persistence with graceful fallback to memory if localStorage is unavailable. */
+(function (BB) {
+  'use strict';
+  const KEY = 'blockbon.v1';
+  const defaults = () => ({
+    v: 1, updatedAt: 0,
+    profile: { name: 'Player' },
+    settings: { music: 0.5, sfx: 0.8, mute: false, difficulty: 'normal', quality: 'high', lang: 'ru' },
+    progress: {
+      best: 0, total: 0, trophies: 0, maxLevel: 1, run: null,
+      stats: { games: 0, lines: 0, placed: 0, checksPassed: 0, checksFailed: 0, challengesWon: 0, challengesLost: 0, victories: 0, jumpscares: 0 },
+      achievements: {}
+    },
+    hints: { count: 3, ts: 0 }
+  });
+  function merge(t, s) {
+    if (!s || typeof s !== 'object') return;
+    for (const k of Object.keys(t)) {
+      if (!(k in s)) continue;
+      if (k === 'achievements') { if (s[k] && typeof s[k] === 'object') t[k] = Object.assign({}, s[k]); }   // starts as {} so it has no keys to walk: copy it whole (otherwise achievements were lost on every load)
+      else if (t[k] && typeof t[k] === 'object' && !Array.isArray(t[k]) && !(k === 'run')) merge(t[k], s[k]);
+      else if (k === 'run' || typeof s[k] === typeof t[k] || t[k] === null) t[k] = s[k];
+    }
+  }
+  let data = defaults(), timer = 0; const listeners = [];
+  BB.Storage = {
+    available: true,
+    get data() { return data; },
+    defaults,
+    load() {
+      try {
+        localStorage.setItem('__bb_test', '1'); localStorage.removeItem('__bb_test');
+        const raw = localStorage.getItem(KEY);
+        if (raw) merge(data, JSON.parse(raw));
+        this.available = true;
+      } catch (e) { this.available = false; }
+      return data;
+    },
+    onSave(fn) { listeners.push(fn); },
+    save() {
+      data.updatedAt = Date.now();
+      clearTimeout(timer); timer = setTimeout(() => this.flush(), 200);
+      listeners.forEach(f => { try { f(data); } catch (e) { /* ignore */ } });
+    },
+    flush() {
+      clearTimeout(timer);
+      try { localStorage.setItem(KEY, JSON.stringify(data)); this.available = true; }
+      catch (e) { this.available = false; }
+    },
+    replace(obj) { data = defaults(); merge(data, obj); this.flush(); },
+    reset() { const keep = { settings: data.settings, profile: data.profile, hints: data.hints }; data = defaults(); merge(data, keep); this.flush(); }
+  };
+  window.addEventListener('pagehide', () => BB.Storage.flush());
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/i18n.js ===== */
+/* Tiny i18n: Russian (default) and English. */
+(function (BB) {
+  'use strict';
+  const D = {
+    ru: {
+      play: 'ИГРАТЬ', settings: 'НАСТРОЙКИ', profile: 'ПРОФИЛЬ', back: 'Назад',
+      subtitle: 'Каждый блок на своём месте. Каждая секунда имеет цель.',
+      best: 'Рекорд', level: 'УРОВЕНЬ', hint: 'ПОДСКАЗКА', paused: 'ПАУЗА', resume: 'ПРОДОЛЖИТЬ', restart: 'ЗАНОВО', toLobby: 'В ЛОББИ',
+      gameOver: 'ИГРА ОКОНЧЕНА', finalScore: 'Итоговый счёт', bestScore: 'Лучший счёт',
+      levelCompleted: 'УРОВЕНЬ ПРОЙДЕН', victory: 'ПОБЕДА!', victoryText: 'Вы прошли все 10 уровней.', keepPlaying: 'ИГРАТЬ ДАЛЬШЕ', newGame: 'НОВАЯ ИГРА',
+      music: 'Музыка', sfx: 'Эффекты', mute: 'Выключить звук', difficulty: 'Сложность', easy: 'Лёгкая', normal: 'Обычная', hard: 'Сложная',
+      quality: 'Качество эффектов', low: 'Низкое', medium: 'Среднее', high: 'Высокое', language: 'Язык', fullscreen: 'Полный экран', toggle: 'Вкл / выкл',
+      resetProgress: 'Сбросить прогресс', reset: 'Сбросить', cancel: 'Отмена', resetConfirm: 'Весь прогресс, рекорды и трофеи на этом устройстве будут удалены. Настройки сохранятся.',
+      trophies: 'Трофеи', stats: 'Статистика', achievements: 'Достижения', account: 'Аккаунт', logout: 'Выйти',
+      guestNote: 'Гости играют без аккаунта: прогресс хранится только в этом браузере.',
+      guest: 'Гость',
+      audioOk: 'Звук работает.', audioBlocked: 'Браузер заблокировал звук — коснитесь экрана или нажмите любую кнопку.', audioWait: 'Звук включится после первого касания.',
+      storageBad: 'Хранилище браузера недоступно: прогресс не сохранится после закрытия.',
+      hintsLeft: 'Подсказки', nextHint: 'Следующая через', noHints: 'Подсказки закончились. Следующая через',
+      st_games: 'Игр сыграно', st_best: 'Лучший счёт', st_total: 'Всего очков', st_lines: 'Линий убрано', st_placed: 'Блоков поставлено', st_level: 'Макс. уровень',
+      st_checksPassed: 'Проверок пройдено', st_checksFailed: 'Проверок провалено', st_challengesWon: 'Испытаний пройдено', st_challengesLost: 'Испытаний провалено', st_victories: 'Побед',
+      a_firstLine: 'Первая линия', a_firstLine_d: 'Уберите линию',
+      a_multi: 'Серия', a_multi_d: 'Уберите 3 линии за один ход',
+      a_lvl5: 'Мастер блоков', a_lvl5_d: 'Дойдите до 5 уровня',
+      a_win: 'Чистая победа', a_win_d: 'Пройдите все уровни',
+      a_still: 'Не двигаться', a_still_d: 'Пройдите 3 проверки движения',
+      a_survive: 'Выживший', a_survive_d: 'Пройдите любое испытание вируса',
+      achUnlocked: 'Достижение', lucky: 'ПОВЕЗЛО... ПОКА',
+      // challenges
+      ch_skill: 'СКИЛЛ-ЧЕК', ch_tap: 'НАЖМИ НА КРУГ', ch_control: 'КОНТРОЛЬ',
+      ch_skill_h: 'Нажми, когда стрелка внутри светлой зоны', ch_tap_h: 'Нажимай на красные круги, пока они не исчезли. Мимо — провал', ch_control_h: 'Остановите звезду в зелёной зоне. Три ошибки — провал',
+      mistakes: 'Ошибки', round: 'Раунд', press: 'ЖМИ',
+      chPassed: 'ИСПЫТАНИЕ ПРОЙДЕНО', chFailed: 'ИСПЫТАНИЕ ПРОВАЛЕНО', cont: 'ПРОДОЛЖИТЬ',
+      r_miss: 'Неверный тайминг.', r_late: 'Стрелка пропустила зону.', r_tap_empty: 'Вы нажали мимо круга.', r_tap_expired: 'Круг исчез раньше, чем вы нажали.', r_mistakes: 'Три ошибки.', r_time: 'Время вышло.',
+      penaltyScore: 'Штраф: −{n} очков', penaltyNone: 'Штраф: 0 очков', progressLost: 'ПРОГРЕСС ПОТЕРЯН: счёт, уровень и поле сброшены.',
+      // google
+      gNotConfigured: 'Вход через Google не настроен. Укажите GOOGLE_CLIENT_ID и API_BASE в блоке «config.js» внутри index.html и запустите сервер (см. server/README.md). Пока прогресс хранится только локально.',
+      gLoginFail: 'Не удалось войти. Проверьте соединение и настройки сервера.',
+      shop: 'Магазин', shopOwned: 'Куплено', shopFail: 'Не удалось открыть оплату.', shopCancelled: 'Оплата отменена.', shopPending: 'Проверяем оплату…', shopDone: 'Покупка получена!', shopLate: 'Оплата обрабатывается — предмет появится в профиле через минуту.',
+      gLoading: 'Загрузка Google…', gLoadFail: 'Не удалось загрузить сервис Google (нет сети или блокировка).', gSynced: 'Прогресс сохранён в облаке', gSyncFail: 'Облако недоступно. Прогресс сохранён локально.',
+      gExpired: 'Сессия Google истекла — войдите снова для синхронизации.',
+      saved: 'Сохранено'
+    },
+    en: {
+      play: 'PLAY', settings: 'SETTINGS', profile: 'PROFILE', back: 'Back',
+      subtitle: 'Every block has a place. Every second has a purpose.',
+      best: 'Best', level: 'LEVEL', hint: 'HINT', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART', toLobby: 'LOBBY',
+      gameOver: 'GAME OVER', finalScore: 'Final score', bestScore: 'Best score',
+      levelCompleted: 'LEVEL COMPLETED', victory: 'VICTORY!', victoryText: 'You completed all 10 levels.', keepPlaying: 'KEEP PLAYING', newGame: 'NEW GAME',
+      music: 'Music', sfx: 'Sound effects', mute: 'Mute all', difficulty: 'Difficulty', easy: 'Easy', normal: 'Normal', hard: 'Hard',
+      quality: 'Effects quality', low: 'Low', medium: 'Medium', high: 'High', language: 'Language', fullscreen: 'Fullscreen', toggle: 'Toggle',
+      resetProgress: 'Reset progress', reset: 'Reset', cancel: 'Cancel', resetConfirm: 'All progress, records and trophies on this device will be deleted. Settings are kept.',
+      trophies: 'Trophies', stats: 'Statistics', achievements: 'Achievements', account: 'Account', logout: 'Log out',
+      guestNote: 'Guests play without an account: progress is stored in this browser only.',
+      guest: 'Guest',
+      audioOk: 'Audio is working.', audioBlocked: 'The browser blocked audio — tap the screen or press any button.', audioWait: 'Audio starts after your first tap.',
+      storageBad: 'Browser storage is unavailable: progress will not survive closing the page.',
+      hintsLeft: 'Hints', nextHint: 'Next in', noHints: 'No hints left. Next one in',
+      st_games: 'Games played', st_best: 'Best score', st_total: 'Total points', st_lines: 'Lines cleared', st_placed: 'Blocks placed', st_level: 'Max level',
+      st_checksPassed: 'Checks passed', st_checksFailed: 'Checks failed', st_challengesWon: 'Challenges won', st_challengesLost: 'Challenges lost', st_victories: 'Victories',
+      a_firstLine: 'First line', a_firstLine_d: 'Clear a line',
+      a_multi: 'Combo', a_multi_d: 'Clear 3 lines in one move',
+      a_lvl5: 'Block master', a_lvl5_d: 'Reach level 5',
+      a_win: 'Clean victory', a_win_d: 'Complete all levels',
+      a_still: 'Stay still', a_still_d: 'Pass 3 movement checks',
+      a_survive: 'Survivor', a_survive_d: 'Beat any virus challenge',
+      achUnlocked: 'Achievement', lucky: 'LUCKY... FOR NOW',
+      ch_skill: 'SKILL CHECK', ch_tap: 'TAP THE CIRCLE', ch_control: 'CONTROL',
+      ch_skill_h: 'Press when the needle is inside the bright zone', ch_tap_h: 'Tap the red circles before they vanish. Missing is a failure', ch_control_h: 'Stop the star inside the green zone. Three mistakes fail',
+      mistakes: 'Mistakes', round: 'Round', press: 'PRESS',
+      chPassed: 'CHALLENGE PASSED', chFailed: 'CHALLENGE FAILED', cont: 'CONTINUE',
+      r_miss: 'Wrong timing.', r_late: 'The needle missed the zone.', r_tap_empty: 'You tapped outside a circle.', r_tap_expired: 'A circle vanished before you tapped it.', r_mistakes: 'Three mistakes.', r_time: 'Time ran out.',
+      penaltyScore: 'Penalty: −{n} points', penaltyNone: 'Penalty: 0 points', progressLost: 'PROGRESS LOST: score, level and board were reset.',
+      gNotConfigured: 'Google sign-in is not configured. Set GOOGLE_CLIENT_ID and API_BASE in the "config.js" block inside index.html and run the server (see server/README.md). Progress is stored locally for now.',
+      gLoginFail: 'Sign-in failed. Check your connection and the server settings.',
+      shop: 'Shop', shopOwned: 'Owned', shopFail: 'Could not open checkout.', shopCancelled: 'Payment cancelled.', shopPending: 'Checking your payment…', shopDone: 'Purchase received!', shopLate: 'Payment is processing — the item will appear in your profile shortly.',
+      gLoading: 'Loading Google…', gLoadFail: 'Could not load the Google service (offline or blocked).', gSynced: 'Progress saved to the cloud', gSyncFail: 'Cloud unavailable. Progress is saved locally.',
+      gExpired: 'Google session expired — sign in again to sync.',
+      saved: 'Saved'
+    }
+  };
+  BB.lang = 'ru';
+  BB.t = function (k, vars) {
+    let s = (D[BB.lang] && D[BB.lang][k]) || D.ru[k] || k;
+    if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]);
+    return s;
+  };
+  BB.setLang = function (l) {
+    BB.lang = D[l] ? l : 'ru'; document.documentElement.lang = BB.lang; BB.applyI18n(document);
+  };
+  BB.applyI18n = function (root) {
+    root.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = BB.t(e.dataset.i18n); });
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/audio.js ===== */
+/* Central AudioManager. All sounds go through here.
+ * - HTMLAudio based (works on file:// and over http, no fetch needed).
+ * - music / sfx volumes + global mute.
+ * - "exclusive" sounds never overlap with a copy of themselves.
+ * - Playback is only attempted after a user gesture; blocked playback is reported honestly. */
+(function (BB) {
+  'use strict';
+  const BASE = 'sounds/';
+  const F = {
+    ambient:   { src: 'ambient.mp3', group: 'music', loop: true, vol: 0.55, ex: true },
+    virus:     { src: 'virus-1-minute-sound.mp3', group: 'music', vol: 0.8, ex: true, horror: true },
+    scream:    { src: 'scream.mp3', group: 'sfx', vol: 1, ex: true, horror: true },
+    movement:  { src: 'movement-check.mp3', group: 'sfx', vol: 0.85, ex: true, horror: true },
+    success:   { src: 'success.mp3', group: 'sfx', vol: 0.9, ex: true },
+    failure:   { src: 'failure.mp3', group: 'sfx', vol: 0.95, ex: true },
+    star:      { src: 'star.mp3', group: 'sfx', vol: 0.7, pool: 3, horror: true, fx: true },
+    glitch1:   { src: 'glitch1.mp3', group: 'sfx', vol: 0.55, pool: 2, horror: true, fx: true },
+    glitch2:   { src: 'glitch2.mp3', group: 'sfx', vol: 0.5, pool: 2, horror: true, fx: true },
+    glitch3:   { src: 'glitch3.mp3', group: 'sfx', vol: 0.55, pool: 2, horror: true, fx: true },
+    glitch4:   { src: 'glitch4.mp3', group: 'sfx', vol: 0.6, pool: 2, horror: true, fx: true },
+    glitch5:   { src: 'glitch5.mp3', group: 'sfx', vol: 0.55, pool: 2, horror: true, fx: true },
+    glitch6:   { src: 'glitch6.mp3', group: 'sfx', vol: 0.5, pool: 2, horror: true, fx: true },
+    swell:     { src: 'swell.mp3', group: 'sfx', vol: 0.55, ex: true, horror: true, fx: true },
+    static:    { src: 'static.mp3', group: 'sfx', vol: 0.5, pool: 2, horror: true, fx: true },
+    tear:      { src: 'tear.mp3', group: 'sfx', vol: 0.55, pool: 2, horror: true, fx: true },
+    subdrop:   { src: 'subdrop.mp3', group: 'sfx', vol: 0.8, ex: true, horror: true, fx: true },
+    lock:      { src: 'lock.mp3', group: 'sfx', vol: 0.7, pool: 3, horror: true, fx: true },
+    heartbeat: { src: 'heartbeat.mp3', group: 'sfx', vol: 0.8, ex: true, horror: true },
+    hit:       { src: 'hit.mp3', group: 'sfx', vol: 0.8, pool: 3 },
+    click:     { src: 'click.mp3', group: 'sfx', vol: 0.6, pool: 2 },
+    place:     { src: 'place.mp3', group: 'sfx', vol: 0.8, pool: 3 },
+    clear:     { src: 'clear.mp3', group: 'sfx', vol: 0.8, ex: true },
+    levelup:   { src: 'levelup.mp3', group: 'sfx', vol: 0.9, ex: true },
+    hint:      { src: 'hint.mp3', group: 'sfx', vol: 0.8, ex: true }
+  };
+  const pools = {}; const fades = {}; const rr = {};
+  let unlocked = false, wantAmbient = false, suspended = [];
+  const vol = { music: 0.5, sfx: 0.8, mute: false };
+
+  function make(key) {
+    const f = F[key]; const n = f.pool || 1; const arr = [];
+    for (let i = 0; i < n; i++) {
+      const a = new Audio(); a.preload = 'auto'; a.src = BASE + f.src; a.loop = !!f.loop; a.dataset.key = key; arr.push(a);
+    }
+    pools[key] = arr; rr[key] = 0;
+  }
+  function level(key) { const f = F[key]; return Math.max(0, Math.min(1, vol[f.group] * f.vol)); }
+
+  const AM = BB.Audio = {
+    unlocked: false, blocked: false, lastError: '',
+    preload() { Object.keys(F).forEach(k => { if (!pools[k]) make(k); }); },
+    /* Call from the first real user gesture. */
+    init() {
+      if (unlocked) return;
+      unlocked = true; this.unlocked = true;
+      this.preload();
+      if (wantAmbient) this.startAmbient();
+    },
+    setVolumes(m, s, mute) {
+      vol.music = BB.clamp(m, 0, 1); vol.sfx = BB.clamp(s, 0, 1); vol.mute = !!mute;
+      for (const k in pools) pools[k].forEach(a => { a.muted = vol.mute; if (!fades[k]) a.volume = level(k); });
+    },
+    play(key, opt) {
+      opt = opt || {};
+      const f = F[key]; if (!f) return Promise.resolve(false);
+      if (!unlocked) return Promise.resolve(false);
+      if (!pools[key]) make(key);
+      const arr = pools[key]; let a;
+      if (f.ex) {
+        a = arr[0];
+        if (!a.paused && !a.ended && !opt.restart) return Promise.resolve(true);   // no duplicate copies
+      } else {
+        a = arr.find(x => x.paused || x.ended) || arr[rr[key]++ % arr.length];
+      }
+      this._cancelFade(key);
+      try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
+      a.muted = vol.mute; a.volume = opt.volume != null ? BB.clamp(opt.volume * level(key) / (f.vol || 1), 0, 1) : level(key);
+      const p = a.play();
+      if (!p || !p.then) return Promise.resolve(true);
+      return p.then(() => { this.blocked = false; return true; }).catch(err => {
+        this.lastError = err && err.name; if (err && err.name === 'NotAllowedError') this.blocked = true;
+        return false;
+      });
+    },
+    isPlaying(key) { return !!(pools[key] && pools[key].some(a => !a.paused && !a.ended)); },
+    stop(key, fadeMs) {
+      const arr = pools[key]; if (!arr) return;
+      this._cancelFade(key);
+      if (fadeMs > 0 && this.isPlaying(key)) {
+        const start = performance.now(); const v0 = arr[0].volume;
+        const id = BB.Loop.add(() => {
+          const t = Math.min(1, (performance.now() - start) / fadeMs);
+          arr.forEach(a => { a.volume = Math.max(0, v0 * (1 - t)); });
+          if (t >= 1) { this._hardStop(key); }
+        }, 'audiofade');
+        fades[key] = id;
+        // rAF stops in background tabs; make sure the sound cannot outlive the fade.
+        BB.Timers.set(() => { if (fades[key] === id) this._hardStop(key); }, fadeMs + 80, 'audiofade');
+      } else this._hardStop(key);
+    },
+    _hardStop(key) {
+      this._cancelFade(key);
+      (pools[key] || []).forEach(a => { a.pause(); try { a.currentTime = 0; } catch (e) { /* ignore */ } a.volume = level(key); });
+    },
+    _cancelFade(key) { if (fades[key]) { BB.Loop.remove(fades[key]); delete fades[key]; } },
+    stopHorror() { Object.keys(F).forEach(k => { if (F[k].horror) this.stop(k); }); },
+    stopFx() { Object.keys(F).forEach(k => { if (F[k].fx) this.stop(k); }); },
+    stopAllSfx() { Object.keys(F).forEach(k => { if (k !== 'ambient') this.stop(k); }); },
+    stopAll() { Object.keys(F).forEach(k => this.stop(k)); },
+    startAmbient() { wantAmbient = true; if (unlocked) this.play('ambient'); },
+    stopAmbient(fade) { wantAmbient = false; this.stop('ambient', fade || 0); },
+    pauseAmbient() { this.stop('ambient', 250); },
+    resumeAmbient() { if (wantAmbient) this.play('ambient'); },
+    /* Tab hidden: freeze everything that is playing, resume it when visible again. */
+    suspend() {
+      suspended = [];
+      for (const k in pools) pools[k].forEach(a => { if (!a.paused && !a.ended) { a.pause(); suspended.push(a); } });
+    },
+    resume() {
+      const list = suspended; suspended = [];
+      list.forEach(a => { const p = a.play(); if (p && p.catch) p.catch(() => {}); });
+    },
+    status() { return !unlocked ? 'wait' : (this.blocked ? 'blocked' : 'ok'); }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/settings.js ===== */
+/* Settings screen + applying settings to the rest of the game. */
+(function (BB) {
+  'use strict';
+  const S = BB.Storage;
+  const St = BB.Settings = {
+    get() { return S.data.settings; },
+    apply() {
+      const s = S.data.settings;
+      BB.Audio.setVolumes(s.music, s.sfx, s.mute);
+      document.body.classList.remove('q-low', 'q-medium', 'q-high'); document.body.classList.add('q-' + s.quality);
+      if (BB.lang !== s.lang) BB.setLang(s.lang);
+      BB.Background && BB.Background.setQuality(s.quality);
+      this.sync();
+    },
+    sync() {
+      const s = S.data.settings;
+      BB.$('#set-music').value = Math.round(s.music * 100); BB.$('#out-music').textContent = Math.round(s.music * 100);
+      BB.$('#set-sfx').value = Math.round(s.sfx * 100); BB.$('#out-sfx').textContent = Math.round(s.sfx * 100);
+      const m = BB.$('#set-mute'); m.setAttribute('aria-checked', s.mute ? 'true' : 'false'); m.classList.toggle('on', !!s.mute);
+      BB.$$('.seg').forEach(seg => { const v = s[seg.dataset.setting]; BB.$$('button', seg).forEach(b => b.classList.toggle('active', b.dataset.v === v)); });
+    },
+    refreshStatus() {
+      const a = BB.Audio.status();
+      BB.$('#audio-status').textContent = BB.t(a === 'ok' ? 'audioOk' : a === 'blocked' ? 'audioBlocked' : 'audioWait');
+      const st = BB.$('#storage-status'); st.hidden = S.available; st.textContent = BB.t('storageBad');
+      BB.$('#set-fs').parentElement.hidden = !document.fullscreenEnabled;
+    },
+    init() {
+      const s = () => S.data.settings;
+      BB.$('#set-music').addEventListener('input', e => { s().music = e.target.value / 100; S.save(); this.apply(); });
+      BB.$('#set-sfx').addEventListener('input', e => { s().sfx = e.target.value / 100; S.save(); this.apply(); });
+      BB.$('#set-sfx').addEventListener('change', () => BB.Audio.play('click'));
+      BB.$('#set-mute').addEventListener('click', () => { s().mute = !s().mute; S.save(); this.apply(); });
+      BB.$$('.seg').forEach(seg => seg.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        s()[seg.dataset.setting] = b.dataset.v; S.save(); this.apply(); this.refreshStatus(); BB.Audio.play('click');
+      }));
+      BB.$('#set-fs').addEventListener('click', () => {
+        try {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        } catch (e) { /* unsupported */ }
+      });
+      BB.$('#set-reset').addEventListener('click', () => BB.UI.overlay('ov-confirm', true));
+      BB.$('#cf-no').addEventListener('click', () => BB.UI.overlay('ov-confirm', false));
+      BB.$('#cf-yes').addEventListener('click', () => {
+        BB.UI.overlay('ov-confirm', false); S.reset(); BB.Profile.refresh(); BB.Cloud.afterReset(); BB.UI.toast(BB.t('saved'));
+      });
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/google-auth.js ===== */
+/* Google sign-in + cloud saves + shop client.
+ *
+ * Flow: Google Identity Services gives the browser a signed ID token → POST /api/auth/google → the SERVER verifies it
+ * (signature, issuer, audience, expiry) and returns its own revocable session token → progress is stored in the server's
+ * database (see server/). Nothing is faked: without GOOGLE_CLIENT_ID + API_BASE the UI says so and the game stays guest-only.
+ *
+ * Browser-side storage: only the session token and display info (name, e-mail, picture). Game progress stays in
+ * localStorage as the OFFLINE copy; the cloud copy is the one that follows the player between devices.
+ * Prices, purchases and entitlements are never written by this file — the browser can only ask the server to open Stripe Checkout. */
+(function (BB) {
+  'use strict';
+  const SESSION_KEY = 'blockbon.session', PRE_ENT = 'blockbon.preEntitlements';
+  let session = null, gsiPromise = null, pushTimer = 0, status = '', syncing = false, shopSeq = 0;
+
+  const base = () => String(BB.Config.API_BASE || '').replace(/\/$/, '');
+  function loadSession() { try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); session = s && s.token && s.expiresAt > Date.now() ? s : null; if (!session) localStorage.removeItem(SESSION_KEY); } catch (e) { session = null; } }
+  function saveSession() { try { session ? localStorage.setItem(SESSION_KEY, JSON.stringify(session)) : localStorage.removeItem(SESSION_KEY); } catch (e) { /* storage blocked: stays in memory */ } }
+  function expire() { session = null; saveSession(); status = BB.t('gExpired'); BB.Profile.refresh(); C.render(); }
+
+  async function api(method, path, body, noAuth) {
+    const h = {}; if (body !== undefined) h['Content-Type'] = 'application/json';
+    if (!noAuth && session) h.Authorization = 'Bearer ' + session.token;
+    const r = await fetch(base() + path, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
+    if (r.status === 401 && !noAuth) { expire(); throw new Error('unauthorized'); }
+    const j = r.status === 204 ? null : await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error((j && j.error) || 'http ' + r.status), { status: r.status });
+    return j;
+  }
+  function ensureGsi() {
+    if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+    if (gsiPromise) return gsiPromise;
+    gsiPromise = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+      s.onload = () => res(); s.onerror = () => { gsiPromise = null; rej(new Error('gsi')); };
+      document.head.appendChild(s);
+    });
+    return gsiPromise;
+  }
+
+  const C = BB.Cloud = {
+    configured() { return !!(BB.Config.GOOGLE_CLIENT_ID && BB.Config.API_BASE); },
+    connected() { return !!session; },
+    picture() { return session && session.user && session.user.picture; },
+
+    init() {
+      loadSession();
+      BB.$('#btn-logout').addEventListener('click', () => this.logout());
+      BB.Storage.onSave(() => this.schedulePush());
+      if (session) this.sync();                       // restore progress from the cloud in the background
+      this.handleCheckoutReturn();
+    },
+
+    /* Called every time the profile screen opens. */
+    render() {
+      const conn = BB.$('#g-connected'), sign = BB.$('#g-signin'), note = BB.$('#g-note'), out = BB.$('#btn-logout');
+      conn.hidden = !session; out.hidden = !session;           // Log out only exists while connected
+      sign.hidden = true; note.textContent = '';
+      if (session) {
+        const u = session.user || {};
+        BB.$('#g-user-name').textContent = u.name || ''; BB.$('#g-user-mail').textContent = u.email || '';
+        BB.$('#g-pic').src = u.picture || 'images/avatar-default.png';
+        BB.$('#g-sync').textContent = status;
+        this.renderShop();
+      } else { const sh = BB.$('#shop'); if (sh) sh.hidden = true; }
+      if (!this.configured()) { note.textContent = BB.t('gNotConfigured'); return; }
+      if (!session) {
+        sign.hidden = false; note.textContent = BB.t('gLoading');
+        ensureGsi().then(() => {
+          google.accounts.id.initialize({ client_id: BB.Config.GOOGLE_CLIENT_ID, callback: r => this.onCredential(r.credential), auto_select: false, cancel_on_tap_outside: true });
+          const h = BB.$('#g-btn-holder'); h.innerHTML = '';
+          google.accounts.id.renderButton(h, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: BB.lang });
+          note.textContent = '';
+        }).catch(() => { note.textContent = BB.t('gLoadFail'); });
+      }
+    },
+
+    /* Google ID token → server verifies it → server session. The ID token is never stored. */
+    async onCredential(credential) {
+      try {
+        const r = await api('POST', '/api/auth/google', { credential }, true);
+        session = { token: r.token, expiresAt: r.expiresAt, user: r.user }; saveSession(); status = '';
+        BB.Profile.refresh(); this.render(); await this.sync();
+      } catch (e) { BB.$('#g-note').textContent = BB.t('gLoginFail'); }
+    },
+    async logout() {
+      try { if (session) await api('POST', '/api/auth/logout', {}); } catch (e) { /* server unreachable: the local session is dropped anyway */ }
+      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) { /* ignore */ }
+      clearTimeout(pushTimer); session = null; status = ''; saveSession(); BB.Profile.refresh(); this.render();
+    },
+
+    /* Send the local copy, receive the server-merged copy (best/total/trophies never decrease, achievements are united,
+     * the most recent profile/settings/run wins) and adopt it — unless a game is being played right now. */
+    async sync() {
+      if (!session || syncing) return; syncing = true;
+      try {
+        BB.Storage.flush();
+        const r = await api('PUT', '/api/me/progress', { data: BB.Storage.data });
+        if (!BB.Game.active) {
+          BB.Storage.replace(r.data); BB.setLang(BB.Storage.data.settings.lang); BB.Settings.apply(); BB.Profile.refresh();
+        }
+        status = BB.t('gSynced');
+      } catch (e) { if (e.message !== 'unauthorized') status = BB.t('gSyncFail'); }
+      syncing = false; const el = BB.$('#g-sync'); if (el) el.textContent = status;
+    },
+    schedulePush() {
+      if (!session) return; clearTimeout(pushTimer);
+      pushTimer = setTimeout(async () => {
+        try { await api('PUT', '/api/me/progress', { data: BB.Storage.data }); status = BB.t('gSynced'); }
+        catch (e) { if (e.message !== 'unauthorized') status = BB.t('gSyncFail'); }
+      }, 4000);
+    },
+    /* "Reset progress" in Settings must also reset the cloud copy, otherwise the next sync would restore it. */
+    async afterReset() {
+      if (!session) return;
+      try { await api('DELETE', '/api/me/progress'); await api('PUT', '/api/me/progress', { data: BB.Storage.data }); } catch (e) { status = BB.t('gSyncFail'); }
+    },
+
+    /* ---------------- shop (items and prices come from the server; the browser only asks for a Checkout page) ---------------- */
+    async renderShop() {
+      const box = BB.$('#shop'), list = BB.$('#shop-list'), my = ++shopSeq;
+      if (!box || !list) return;                      // older index.html without the shop block
+      if (!session) { box.hidden = true; return; }
+      try {
+        const [shop, me] = await Promise.all([api('GET', '/api/shop/items', undefined, true), api('GET', '/api/me/entitlements')]);
+        if (my !== shopSeq || !shop.enabled || !shop.items.length) { box.hidden = true; return; }
+        const own = {}; me.entitlements.forEach(e => { own[e.id] = e.qty; });
+        list.textContent = '';
+        shop.items.forEach(it => {
+          const li = document.createElement('li'), t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), btn = document.createElement('button');
+          b.textContent = it.name; s.textContent = it.description + (own[it.id] ? ' · ' + BB.t('shopOwned') + ' ×' + own[it.id] : '');
+          t.append(b, s); btn.type = 'button'; btn.className = 'btn btn-small';
+          const owned = it.kind === 'permanent' && own[it.id];
+          btn.textContent = owned ? BB.t('shopOwned') : (it.amount / 100).toFixed(2) + ' ' + it.currency.toUpperCase(); btn.disabled = !!owned;
+          btn.addEventListener('click', () => this.buy(it.id, btn));
+          li.append(t, btn); list.appendChild(li);
+        });
+        box.hidden = false;
+      } catch (e) { box.hidden = true; }
+    },
+    async buy(itemId, btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const me = await api('GET', '/api/me/entitlements');
+        try { sessionStorage.setItem(PRE_ENT, JSON.stringify(me.entitlements)); } catch (e) { /* ignore */ }
+        const r = await api('POST', '/api/shop/checkout', { itemId });
+        if (!/^https:\/\/checkout\.stripe\.com\//.test(r.url)) throw new Error('unexpected checkout url');   // only ever navigate to Stripe
+        window.location.assign(r.url);
+      } catch (e) { BB.UI.toast(BB.t('shopFail')); if (btn) btn.disabled = false; }
+    },
+    /* Back from Stripe: the URL only says the player returned. Entitlements appear when the WEBHOOK has been verified, so poll the server. */
+    async handleCheckoutReturn() {
+      const q = new URLSearchParams(location.search), res = q.get('checkout'); if (!res) return;
+      q.delete('checkout'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* ignore */ }
+      if (res !== 'success') { BB.UI.toast(BB.t('shopCancelled')); return; }
+      if (!session) return;
+      BB.UI.toast(BB.t('shopPending'));
+      let before = '[]'; try { before = sessionStorage.getItem(PRE_ENT) || '[]'; sessionStorage.removeItem(PRE_ENT); } catch (e) { /* ignore */ }
+      for (let i = 0; i < 15 && session; i++) {
+        try { const me = await api('GET', '/api/me/entitlements'); if (JSON.stringify(me.entitlements) !== before) { BB.UI.toast(BB.t('shopDone')); this.renderShop(); return; } } catch (e) { return; }
+        await new Promise(r => setTimeout(r, 2000));
+      }
+      BB.UI.toast(BB.t('shopLate'));
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/profile.js ===== */
+/* Player profile, statistics and achievements. */
+(function (BB) {
+  'use strict';
+  const S = BB.Storage;
+  const ACH = ['firstLine', 'multi', 'lvl5', 'win', 'still', 'survive'];
+  const STAT_ROWS = ['games', 'best', 'total', 'lines', 'placed', 'level', 'checksPassed', 'checksFailed', 'challengesWon', 'challengesLost', 'victories'];
+  const DEF_AVATAR = 'images/avatar-default.png';
+
+  const P = BB.Profile = {
+    name() { return S.data.profile.name || 'Player'; },
+    avatar() { return (BB.Cloud && BB.Cloud.picture()) || DEF_AVATAR; },
+    init() {
+      const inp = BB.$('#p-name');
+      inp.addEventListener('input', () => { inp.value = clean(inp.value); });
+      inp.addEventListener('change', () => { S.data.profile.name = clean(inp.value) || 'Player'; S.save(); P.refresh(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); e.stopPropagation(); });
+    },
+    refresh() {
+      const d = S.data, p = d.progress;
+      BB.$('#lobby-name').textContent = '@' + this.name(); BB.$('#lobby-trophies').textContent = p.trophies;
+      BB.$('#lobby-avatar').src = this.avatar(); BB.$('#p-avatar').src = this.avatar();
+      const inp = BB.$('#p-name'); if (document.activeElement !== inp) inp.value = this.name();
+      BB.$('#p-trophies').textContent = p.trophies;
+      const vals = { games: p.stats.games, best: p.best, total: p.total, lines: p.stats.lines, placed: p.stats.placed, level: p.maxLevel, checksPassed: p.stats.checksPassed, checksFailed: p.stats.checksFailed, challengesWon: p.stats.challengesWon, challengesLost: p.stats.challengesLost, victories: p.stats.victories };
+      BB.$('#p-stats').innerHTML = STAT_ROWS.map(k => '<div><dt>' + BB.t('st_' + k) + '</dt><dd>' + vals[k] + '</dd></div>').join('');
+      BB.$('#p-ach').innerHTML = ACH.map(id => '<li class="' + (p.achievements[id] ? 'got' : '') + '"><b>' + BB.t('a_' + id) + '</b><small>' + BB.t('a_' + id + '_d') + '</small></li>').join('');
+    },
+    unlock(id) {
+      const a = S.data.progress.achievements; if (a[id]) return;
+      a[id] = Date.now(); S.data.progress.trophies += 2; S.save();
+      BB.UI.toast(BB.t('achUnlocked') + ': ' + BB.t('a_' + id)); this.refresh();
+    },
+    count(k) { const st = S.data.progress.stats; st[k]++; S.save(); return st[k]; }
+  };
+  function clean(v) { return v.replace(/[^\p{L}\p{N}_]/gu, '').slice(0, 16); }
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/blocks.js ===== */
+/* Block shapes and fair piece generation. */
+(function (BB) {
+  'use strict';
+  const rot = (m) => m[0].map((_, i) => m.map(r => r[i]).reverse());
+  const defs = [];
+  function add(id, m, w) { defs.push({ id, m, w }); }
+  add('dot', [[1]], 2);
+  add('h2', [[1, 1]], 4); add('v2', [[1], [1]], 4);
+  add('h3', [[1, 1, 1]], 5); add('v3', [[1], [1], [1]], 5);
+  add('h4', [[1, 1, 1, 1]], 3); add('v4', [[1], [1], [1], [1]], 3);
+  add('h5', [[1, 1, 1, 1, 1]], 1.4); add('v5', [[1], [1], [1], [1], [1]], 1.4);
+  add('sq2', [[1, 1], [1, 1]], 5); add('sq3', [[1, 1, 1], [1, 1, 1], [1, 1, 1]], 1.6);
+  add('r23', [[1, 1, 1], [1, 1, 1]], 3); add('r32', [[1, 1], [1, 1], [1, 1]], 3);
+  let m = [[1, 0], [1, 1]]; for (let i = 0; i < 4; i++) { add('l3_' + i, m, 4); m = rot(m); }
+  m = [[1, 0, 0], [1, 0, 0], [1, 1, 1]]; for (let i = 0; i < 4; i++) { add('l5_' + i, m, 1.6); m = rot(m); }
+  m = [[1, 0], [1, 0], [1, 1]]; for (let i = 0; i < 4; i++) { add('l4a_' + i, m, 3); m = rot(m); }
+  m = [[0, 1], [0, 1], [1, 1]]; for (let i = 0; i < 4; i++) { add('l4b_' + i, m, 3); m = rot(m); }
+  m = [[1, 1, 1], [0, 1, 0]]; for (let i = 0; i < 4; i++) { add('t_' + i, m, 2.4); m = rot(m); }
+  m = [[0, 1, 1], [1, 1, 0]]; for (let i = 0; i < 2; i++) { add('s_' + i, m, 2); m = rot(m); }
+  m = [[1, 1, 0], [0, 1, 1]]; for (let i = 0; i < 2; i++) { add('z_' + i, m, 2); m = rot(m); }
+  const byId = {}; defs.forEach(d => { d.h = d.m.length; d.w_ = d.m[0].length; d.n = d.m.flat().reduce((a, b) => a + b, 0); byId[d.id] = d; });
+  const COLORS = 7;
+
+  function make(def, color) { return { id: def.id, m: def.m, h: def.h, w: def.w_, n: def.n, color }; }
+  function weight(def, diff, level) {
+    let w = def.w;
+    const big = def.n >= 5, small = def.n <= 2;
+    if (diff === 'easy') { if (small) w *= 1.3; if (big) w *= 0.8; }
+    if (diff === 'hard') { if (small) w *= 0.45; if (big) w *= 1.3; }
+    w *= 1 + (level - 1) * (big ? 0.05 : small ? -0.04 : 0);
+    return Math.max(0.1, w);
+  }
+  function pick(diff, level) {
+    const ws = defs.map(d => weight(d, diff, level)); let t = ws.reduce((a, b) => a + b, 0) * BB.rand.float();
+    for (let i = 0; i < defs.length; i++) { t -= ws[i]; if (t <= 0) return defs[i]; }
+    return defs[0];
+  }
+  BB.Blocks = {
+    defs, byId,
+    fromSaved(s) { return s && byId[s.id] ? make(byId[s.id], s.color) : null; },
+    toSaved(p) { return p ? { id: p.id, color: p.color } : null; },
+    /* Three pieces; guarantees (when possible) that at least one fits so the player is never killed by a bad draw. */
+    generate(board, diff, level) {
+      let best = null;
+      for (let tries = 0; tries < 40; tries++) {
+        const set = [0, 1, 2].map(() => make(pick(diff, level), BB.rand.int(1, COLORS)));
+        const fits = set.filter(p => board.anyFit(p)).length;
+        if (!best || fits > best.fits) best = { set, fits };
+        if (fits >= (diff === 'hard' ? 1 : 2) || (fits >= 1 && tries > 25)) return set;
+      }
+      return best.set;
+    },
+    /* DOM element for a piece with cell size px. */
+    buildEl(p, px) {
+      const e = BB.el('div', 'piece');
+      e.style.setProperty('--cs', px + 'px');
+      e.style.gridTemplateColumns = 'repeat(' + p.w + ',' + px + 'px)';
+      e.style.gridTemplateRows = 'repeat(' + p.h + ',' + px + 'px)';
+      for (let r = 0; r < p.h; r++) for (let c = 0; c < p.w; c++) {
+        const d = BB.el('i', p.m[r][c] ? 'pc f c' + p.color : 'pc');
+        e.appendChild(d);
+      }
+      return e;
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/board.js ===== */
+/* 10x10 board model. 0 = empty, 1..7 = block colour. Pure logic, no DOM. */
+(function (BB) {
+  'use strict';
+  const N = 10;
+  class Board {
+    constructor(g) { this.g = g ? Int8Array.from(g) : new Int8Array(N * N); }
+    clone() { return new Board(this.g); }
+    reset() { this.g.fill(0); }
+    canPlace(p, r, c) {
+      if (r < 0 || c < 0 || r + p.h > N || c + p.w > N) return false;
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++)
+        if (p.m[y][x] && this.g[(r + y) * N + c + x]) return false;
+      return true;
+    }
+    place(p, r, c) {
+      const cells = [];
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.m[y][x]) { const i = (r + y) * N + c + x; this.g[i] = p.color; cells.push(i); }
+      return cells;
+    }
+    /* Full rows / columns. Returns {rows, cols, cells(unique)}. */
+    findFull() {
+      const rows = [], cols = [], set = new Set();
+      for (let r = 0; r < N; r++) { let f = true; for (let c = 0; c < N; c++) if (!this.g[r * N + c]) { f = false; break; } if (f) rows.push(r); }
+      for (let c = 0; c < N; c++) { let f = true; for (let r = 0; r < N; r++) if (!this.g[r * N + c]) { f = false; break; } if (f) cols.push(c); }
+      rows.forEach(r => { for (let c = 0; c < N; c++) set.add(r * N + c); });
+      cols.forEach(c => { for (let r = 0; r < N; r++) set.add(r * N + c); });
+      return { rows, cols, cells: Array.from(set), lines: rows.length + cols.length };
+    }
+    clearCells(cells) { cells.forEach(i => { this.g[i] = 0; }); }
+    anyFit(p) { for (let r = 0; r <= N - p.h; r++) for (let c = 0; c <= N - p.w; c++) if (this.canPlace(p, r, c)) return true; return false; }
+    countFits(p, cap) { let n = 0; for (let r = 0; r <= N - p.h; r++) for (let c = 0; c <= N - p.w; c++) if (this.canPlace(p, r, c)) { if (++n >= cap) return n; } return n; }
+    isEmpty() { for (let i = 0; i < N * N; i++) if (this.g[i]) return false; return true; }
+    toArray() { return Array.from(this.g); }
+  }
+  Board.N = N;
+  BB.Board = Board;
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/levels.js ===== */
+/* 10 levels. Level k (1..9) is completed at 500*(k+1) points: 1000, 1500 ... 5000.
+ * Reaching 5000 unlocks level 10 = final victory. */
+(function (BB) {
+  'use strict';
+  const L = BB.Levels = {
+    count: 10,
+    VICTORY_SCORE: 5000,
+    required(level) { return level >= 10 ? L.VICTORY_SCORE : 500 * (level + 1); },
+    base(level) { return level <= 1 ? 0 : 500 * level; },
+    forScore(score) { return score < 1000 ? 1 : Math.min(10, Math.floor(score / 500)); },
+    progress(score, level) {
+      if (level >= 10) return 1;
+      const b = L.base(level), r = L.required(level);
+      return BB.clamp((score - b) / (r - b), 0, 1);
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/hints.js ===== */
+/* ПОДСКАЗКА: max 3 hints, +1 per hour. Stored per browser (localStorage). A server would be needed
+ * for a trustworthy per-device/IP limit; this is deliberately only a local convenience limit. */
+(function (BB) {
+  'use strict';
+  const MAX = 3, HOUR = 3600 * 1000, N = BB.Board.N;
+  function state() {
+    const h = BB.Storage.data.hints, now = Date.now();
+    if (h.count > MAX) h.count = MAX;
+    if (h.count >= MAX) { h.ts = now; return h; }
+    if (!h.ts || h.ts > now) h.ts = now;                     // clock moved backwards: restart the timer
+    const gained = Math.floor((now - h.ts) / HOUR);
+    if (gained > 0) { h.count = Math.min(MAX, h.count + gained); h.ts = h.count >= MAX ? now : h.ts + gained * HOUR; BB.Storage.save(); }
+    return h;
+  }
+  function evalMove(board, pieces, idx, r, c) {
+    const p = pieces[idx], b = board.clone(); b.place(p, r, c);
+    const full = b.findFull(); const g = b.g;
+    let contact = 0;
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.m[y][x]) {
+      const R = r + y, C = c + x;
+      [[R - 1, C], [R + 1, C], [R, C - 1], [R, C + 1]].forEach(([a, d]) => { if (a < 0 || d < 0 || a >= N || d >= N || g[a * N + d]) contact++; });
+    }
+    b.clearCells(full.cells);
+    let isolated = 0, near = 0;
+    for (let R = 0; R < N; R++) for (let C = 0; C < N; C++) {
+      if (b.g[R * N + C]) continue;
+      const nb = [[R - 1, C], [R + 1, C], [R, C - 1], [R, C + 1]].filter(([a, d]) => a < 0 || d < 0 || a >= N || d >= N || b.g[a * N + d]).length;
+      if (nb === 4) isolated++;
+    }
+    for (let R = 0; R < N; R++) { let f = 0; for (let C = 0; C < N; C++) if (b.g[R * N + C]) f++; if (f >= 8) near += f - 7; }
+    for (let C = 0; C < N; C++) { let f = 0; for (let R = 0; R < N; R++) if (b.g[R * N + C]) f++; if (f >= 8) near += f - 7; }
+    let mobility = 0;
+    pieces.forEach((q, k) => { if (q && k !== idx) { const n = b.countFits(q, 10); mobility += n * 6; if (n === 0) mobility -= 500; } });
+    const empty = N * N - b.g.reduce((a, v) => a + (v ? 1 : 0), 0);
+    return full.lines * 420 + full.cells.length * 8 + contact * 3 + near * 5 - isolated * 140 + mobility + (empty === N * N ? 600 : 0);
+  }
+  BB.Hints = {
+    MAX, state,
+    remaining() { return state().count; },
+    msToNext() { const h = state(); return h.count >= MAX ? 0 : Math.max(0, h.ts + HOUR - Date.now()); },
+    use() { const h = state(); if (h.count <= 0) return false; if (h.count >= MAX) h.ts = Date.now(); h.count--; BB.Storage.save(); return true; },
+    /* Best move for the current pieces: {i, r, c} or null. */
+    find(board, pieces) {
+      let best = null;
+      pieces.forEach((p, i) => {
+        if (!p) return;
+        for (let r = 0; r <= N - p.h; r++) for (let c = 0; c <= N - p.w; c++) if (board.canPlace(p, r, c)) {
+          const s = evalMove(board, pieces, i, r, c);
+          if (!best || s > best.s) best = { i, r, c, s };
+        }
+      });
+      return best;
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/game.js ===== */
+/* Puzzle controller: rendering, drag & drop, scoring, levels, hints, persistence. Independent from the horror system
+ * (it only exposes hooks: canAct / isIdle / cancelDrag / applyPenalty / resetRun). */
+(function (BB) {
+  'use strict';
+  const N = BB.Board.N, S = BB.Storage;
+  const diff = () => S.data.settings.difficulty;
+  const stats = () => S.data.progress.stats;
+
+  const G = BB.Game = {
+    board: new BB.Board(), pieces: [null, null, null], score: 0, level: 1, won: false, streak: 0,
+    active: false, busy: false, paused: false, over: false, bannerUp: false,
+    drag: null, kb: null, hint: null, cellPx: 0, trayCell: 20, cells: [], vals: [],
+
+    init() {
+      const bd = BB.$('#board');
+      for (let i = 0; i < N * N; i++) { const d = BB.el('div', 'cell'); this.cells.push(d); this.vals.push(-1); bd.appendChild(d); }
+      BB.$('#tray').addEventListener('pointerdown', e => this.onTrayDown(e));
+      BB.$('#btn-hint').addEventListener('click', () => this.useHint());
+      BB.$('#btn-menu').addEventListener('click', () => this.pause());
+      BB.$('#pa-resume').addEventListener('click', () => this.resume());
+      BB.$('#pa-restart').addEventListener('click', () => this.restart());
+      BB.$('#pa-lobby').addEventListener('click', () => this.exit());
+      BB.$('#go-restart').addEventListener('click', () => this.restart());
+      BB.$('#go-lobby').addEventListener('click', () => this.exit());
+      BB.$('#win-continue').addEventListener('click', () => { BB.UI.overlay('ov-win', false); this.over = false; this.paused = false; BB.Virus.startScheduler(); });
+      BB.$('#win-new').addEventListener('click', () => this.restart());
+      BB.$('#win-lobby').addEventListener('click', () => this.exit());
+      window.addEventListener('resize', () => this.layout());
+      window.addEventListener('keydown', e => this.onKey(e));
+    },
+
+    /* ---------- lifecycle ---------- */
+    enter() {
+      BB.UI.show('game');
+      this.active = true; this.paused = false; this.over = false; this.busy = false; this.bannerUp = false;
+      this.loadRun(); this.layout(); this.render();
+      this.tickHud();
+      BB.Virus.startScheduler('first');
+    },
+    exit() {
+      this.cancelDrag(); this.clearHint(); this.kbCancel();
+      this.active = false; this.paused = false; this.busy = false; this.bannerUp = false;
+      BB.Timers.clearGroup('game'); BB.Timers.clearGroup('ui');
+      BB.Virus.abort();
+      ['ov-pause', 'ov-over', 'ov-win', 'levelup'].forEach(id => BB.UI.overlay(id, false));
+      BB.UI.show('lobby');
+      BB.Profile.refresh();
+    },
+    pause() {
+      if (!this.canAct()) return;
+      this.cancelDrag(); this.clearHint(); this.kbCancel();
+      this.paused = true; BB.Virus.stopScheduler(); BB.UI.overlay('ov-pause', true);
+    },
+    resume() { this.paused = false; BB.UI.overlay('ov-pause', false); BB.Virus.startScheduler(); },
+    restart() {
+      BB.Virus.abort(); this.cancelDrag(); this.clearHint();
+      ['ov-pause', 'ov-over', 'ov-win'].forEach(id => BB.UI.overlay(id, false));
+      this.paused = false; this.over = false; this.busy = false; this.active = true;
+      BB.Timers.clearGroup('game');
+      this.newRun(); this.layout(); this.render(); BB.Virus.startScheduler('first');
+    },
+
+    /* ---------- run state ---------- */
+    newRun(keepStats) {
+      this.board.reset(); this.score = 0; this.level = 1; this.won = false; this.streak = 0;
+      this.pieces = BB.Blocks.generate(this.board, diff(), 1);
+      if (!keepStats) stats().games++;
+      this.saveRun();
+    },
+    loadRun() {
+      const r = S.data.progress.run;
+      try {
+        if (r && Array.isArray(r.board) && r.board.length === N * N && Array.isArray(r.pieces)) {
+          this.board = new BB.Board(r.board);
+          this.pieces = [0, 1, 2].map(i => BB.Blocks.fromSaved(r.pieces[i]));
+          this.score = r.score | 0; this.level = BB.clamp(r.level | 0, 1, 10); this.won = !!r.won; this.streak = 0;
+          if (this.pieces.every(p => !p)) this.pieces = BB.Blocks.generate(this.board, diff(), this.level);
+          if (!this.pieces.some(p => p && this.board.anyFit(p))) this.newRun();
+          return;
+        }
+      } catch (e) { /* corrupt save: start fresh */ }
+      this.newRun();
+    },
+    saveRun() {
+      S.data.progress.run = { board: this.board.toArray(), pieces: this.pieces.map(BB.Blocks.toSaved), score: this.score, level: this.level, won: this.won };
+      S.save();
+    },
+
+    /* ---------- hooks used by the horror system ---------- */
+    canAct() { return this.active && !this.paused && !this.over && !this.busy && BB.Virus.state === 'NORMAL'; },
+    isIdle() { return this.active && !this.paused && !this.over && !this.busy && !this.drag && !this.kb && !this.bannerUp && !document.hidden && BB.Virus.state === 'NORMAL'; },
+    applyPenalty(pct) {
+      const base = BB.Levels.base(this.level);
+      const lost = Math.max(0, Math.min(Math.round(this.score * pct), this.score - base));
+      this.score -= lost; this.renderHud(); this.saveRun(); return lost;
+    },
+    resetRun() { this.newRun(true); this.render(); },
+
+    /* ---------- rendering ---------- */
+    layout() {
+      const bd = BB.$('#board'); const w = bd.clientWidth;
+      if (!w) return;
+      this.cellPx = w / N;
+      const slot = BB.$('.slot');
+      const tc = Math.max(12, Math.floor(Math.min(slot.clientWidth, slot.clientHeight) * 0.9 / 5));
+      if (tc !== this.trayCell) { this.trayCell = tc; this.renderTray(); }
+    },
+    render() { this.renderBoard(); this.renderTray(); this.renderHud(); },
+    renderBoard() {
+      const g = this.board.g;
+      for (let i = 0; i < N * N; i++) if (this.vals[i] !== g[i]) { this.cells[i].className = 'cell' + (g[i] ? ' f c' + g[i] : ''); this.vals[i] = g[i]; }
+    },
+    renderTray() {
+      BB.$$('.slot').forEach((s, i) => {
+        s.innerHTML = ''; const p = this.pieces[i];
+        s.classList.toggle('empty', !p); s.classList.remove('hinted', 'dragging', 'selected');
+        if (p) s.appendChild(BB.Blocks.buildEl(p, this.trayCell));
+      });
+    },
+    renderHud() {
+      const L = BB.Levels, lv = this.level;
+      BB.$('#g-level').textContent = BB.t('level') + ' ' + lv + ' / 10';
+      BB.$('#g-score').textContent = this.score; BB.$('#g-req').textContent = L.required(lv);
+      BB.$('#g-bar').style.width = (L.progress(this.score, lv) * 100).toFixed(1) + '%';
+      BB.$('#g-best').textContent = Math.max(S.data.progress.best, this.score);
+      this.renderHintBtn();
+    },
+    renderHintBtn() {
+      const n = BB.Hints.remaining(); BB.$('#hint-count').textContent = n;
+      BB.$('#btn-hint').classList.toggle('depleted', n <= 0);
+      const ms = BB.Hints.msToNext();
+      BB.$('#hint-timer').textContent = ms > 0 ? BB.t('nextHint') + ' ' + fmt(ms) : '';
+    },
+    tickHud() {
+      if (!this.active) return;
+      this.renderHintBtn();
+      BB.Timers.set(() => this.tickHud(), 1000, 'ui');
+    },
+
+    /* ---------- drag & drop ---------- */
+    onTrayDown(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!this.canAct()) return;
+      const slot = e.target.closest('.slot'); if (!slot) return;
+      const i = +slot.dataset.i, p = this.pieces[i]; if (!p) return;
+      e.preventDefault(); this.clearHint(); this.kbCancel(); this.startDrag(i, e);
+    },
+    startDrag(i, e) {
+      this.layout(); const p = this.pieces[i], cs = this.cellPx;
+      const el = BB.Blocks.buildEl(p, cs); el.classList.add('floating');
+      BB.$('#drag-layer').appendChild(el);
+      BB.$$('.slot')[i].classList.add('dragging');
+      this.drag = { i, p, pid: e.pointerId, el, cs, touch: e.pointerType !== 'mouse', rect: BB.$('#board').getBoundingClientRect(), r: -99, c: -99, valid: false };
+      this._mv = ev => this.onMove(ev); this._up = ev => this.onUp(ev, false); this._cn = ev => this.onUp(ev, true);
+      window.addEventListener('pointermove', this._mv, { passive: false });
+      window.addEventListener('pointerup', this._up); window.addEventListener('pointercancel', this._cn);
+      this.moveTo(e);
+    },
+    onMove(e) { if (this.drag && e.pointerId === this.drag.pid) { e.preventDefault(); this.moveTo(e); } },
+    moveTo(e) {
+      const d = this.drag, w = d.p.w * d.cs, h = d.p.h * d.cs;
+      const lift = d.touch ? h / 2 + d.cs * 1.8 : h / 2;
+      const left = e.clientX - w / 2, top = e.clientY - lift;
+      d.el.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+      const c = Math.round((left - d.rect.left) / d.cs), r = Math.round((top - d.rect.top) / d.cs);
+      if (r !== d.r || c !== d.c) { d.r = r; d.c = c; d.valid = this.preview(d.p, r, c); }
+    },
+    onUp(e, cancel) {
+      const d = this.drag; if (!d || e.pointerId !== d.pid) return;
+      const { i, r, c, valid } = d;
+      this.cancelDrag();
+      if (!cancel && valid && this.canAct()) this.place(i, r, c);
+    },
+    cancelDrag() {
+      const d = this.drag; if (!d) return;
+      window.removeEventListener('pointermove', this._mv); window.removeEventListener('pointerup', this._up); window.removeEventListener('pointercancel', this._cn);
+      d.el.remove(); this.clearGhost(); this.drag = null;
+      const s = BB.$$('.slot')[d.i]; if (s) s.classList.remove('dragging');
+    },
+    preview(p, r, c) {
+      this.clearGhost();
+      if (!this.board.canPlace(p, r, c)) return false;
+      const idx = [];
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.m[y][x]) { const k = (r + y) * N + c + x; idx.push(k); this.cells[k].classList.add('ghost', 'c' + p.color); }
+      const b = this.board.clone(); b.place(p, r, c); const full = b.findFull();
+      full.cells.forEach(k => this.cells[k].classList.add('will'));
+      this._ghost = { idx, full: full.cells, color: p.color };
+      return true;
+    },
+    clearGhost() {
+      const g = this._ghost; if (!g) return;
+      g.idx.forEach(k => this.cells[k].classList.remove('ghost', 'c' + g.color));
+      g.full.forEach(k => this.cells[k].classList.remove('will'));
+      this._ghost = null;
+    },
+
+    /* ---------- keyboard (Windows / desktop) ---------- */
+    onKey(e) {
+      if (!this.active || this.paused || this.over || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (BB.Virus.state !== 'NORMAL' || this.busy) return;
+      const k = e.key;
+      if (k === 'Escape') { if (this.kb) this.kbCancel(); else this.pause(); return; }
+      if (k === 'h' || k === 'H') { this.useHint(); return; }
+      if (k === '1' || k === '2' || k === '3') {
+        const i = +k - 1, p = this.pieces[i]; if (!p) return;
+        this.kbCancel(); this.clearHint(); this.layout();
+        this.kb = { i, p, r: Math.floor((N - p.h) / 2), c: Math.floor((N - p.w) / 2), valid: false };
+        BB.$$('.slot')[i].classList.add('selected'); this.kb.valid = this.preview(p, this.kb.r, this.kb.c); e.preventDefault(); return;
+      }
+      if (!this.kb) return;
+      const kb = this.kb, p = kb.p;
+      if (k === 'ArrowLeft') kb.c = Math.max(0, kb.c - 1); else if (k === 'ArrowRight') kb.c = Math.min(N - p.w, kb.c + 1);
+      else if (k === 'ArrowUp') kb.r = Math.max(0, kb.r - 1); else if (k === 'ArrowDown') kb.r = Math.min(N - p.h, kb.r + 1);
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (kb.valid) { const { i, r, c } = kb; this.kbCancel(); this.place(i, r, c); } return; }
+      else return;
+      e.preventDefault(); kb.valid = this.preview(p, kb.r, kb.c);
+    },
+    kbCancel() { if (!this.kb) return; BB.$$('.slot')[this.kb.i].classList.remove('selected'); this.clearGhost(); this.kb = null; },
+
+    /* ---------- placing / scoring ---------- */
+    place(i, r, c) {
+      const p = this.pieces[i];
+      this.clearGhost(); this.clearHint();
+      const cells = this.board.place(p, r, c);
+      this.pieces[i] = null; stats().placed++;
+      this.renderBoard(); this.renderTray();
+      cells.forEach(k => this.cells[k].classList.add('pop'));
+      BB.Timers.set(() => cells.forEach(k => this.cells[k].classList.remove('pop')), 280, 'game');
+      BB.Audio.play('place');
+      this.addScore(p.n);
+      const full = this.board.findFull();
+      if (!full.lines) { this.streak = 0; this.afterMove(); return; }
+
+      this.busy = true; this.streak++;
+      const mult = 1 + Math.min(1, (this.streak - 1) * 0.25);
+      const pts = Math.round(full.cells.length * 10 * (1 + (full.lines - 1) * 0.5) * mult);
+      stats().lines += full.lines;
+      if (full.lines >= 1) this.unlock('firstLine'); if (full.lines >= 3) this.unlock('multi');
+      BB.Audio.play('clear');
+      const cr = Math.floor(i0(cells[0]) / 1), cc = cells[0] % N;
+      full.cells.forEach(k => { const el = this.cells[k]; const dist = Math.abs(Math.floor(k / N) - cr) + Math.abs((k % N) - cc); el.style.setProperty('--dl', (dist * 18) + 'ms'); el.classList.add('clearing'); });
+      this.popup('+' + pts + (full.lines > 1 ? '  ×' + full.lines : '') + (this.streak > 1 ? '  COMBO ' + this.streak : ''));
+      if (full.lines >= 2 || this.streak > 2) BB.$('#board').classList.add('shake');
+      BB.Timers.set(() => {
+        BB.$('#board').classList.remove('shake');
+        this.board.clearCells(full.cells); this.renderBoard();
+        full.cells.forEach(k => { this.cells[k].style.removeProperty('--dl'); });
+        this.addScore(pts);
+        if (this.board.isEmpty()) { this.addScore(500); this.popup('PERFECT +500'); }
+        this.busy = false; this.afterMove();
+      }, 380, 'game');
+    },
+    addScore(pts) {
+      this.score += pts; const P = S.data.progress; P.total += pts;
+      if (this.score > P.best) P.best = this.score;
+      this.renderHud(); S.save();
+    },
+    afterMove() {
+      if (this.pieces.every(x => !x)) this.pieces = BB.Blocks.generate(this.board, diff(), this.level);
+      this.renderTray(); this.checkLevel(); this.saveRun();
+      if (this.over) return;
+      if (!this.pieces.some(p => p && this.board.anyFit(p))) this.gameOver();
+    },
+    checkLevel() {
+      const target = BB.Levels.forScore(this.score); let up = false;
+      while (this.level < target) {
+        this.level++; up = true;
+        const P = S.data.progress; P.trophies++; if (this.level > P.maxLevel) P.maxLevel = this.level;
+        if (this.level >= 5) this.unlock('lvl5');
+      }
+      if (!up) return;
+      this.renderHud(); BB.Audio.play('levelup'); BB.Profile.refresh();
+      if (this.level >= 10 && !this.won) { this.victory(); return; }
+      this.banner(BB.t('level') + ' ' + this.level + ' / 10');
+    },
+    banner(sub) {
+      this.bannerUp = true; BB.$('#levelup-sub').textContent = sub; BB.UI.overlay('levelup', true);
+      BB.Timers.set(() => { BB.UI.overlay('levelup', false); this.bannerUp = false; }, 1700, 'game');
+    },
+    popup(text) {
+      const e = BB.el('div', 'popup'); e.textContent = text; BB.$('#popups').appendChild(e);
+      BB.Timers.set(() => e.remove(), 1100, 'game');
+    },
+    gameOver() {
+      this.over = true; const P = S.data.progress; P.run = null; S.save();
+      BB.Virus.onEnd('GAME_OVER'); BB.Audio.play('failure');
+      BB.$('#go-score').textContent = this.score; BB.$('#go-best').textContent = P.best;
+      BB.Profile.refresh(); BB.UI.overlay('ov-over', true);
+    },
+    victory() {
+      this.won = true; this.over = true; const P = S.data.progress;
+      P.stats.victories++; P.trophies += 10; this.unlock('win'); this.saveRun();
+      BB.Virus.onEnd('VICTORY'); BB.Audio.play('levelup');
+      BB.$('#win-score').textContent = this.score; BB.Profile.refresh(); BB.UI.overlay('ov-win', true);
+    },
+    unlock(id) { BB.Profile.unlock(id); },
+
+    /* ---------- hint ---------- */
+    useHint() {
+      if (!this.canAct()) return;
+      if (BB.Hints.remaining() <= 0) { BB.UI.toast(BB.t('noHints') + ' ' + fmt(BB.Hints.msToNext())); return; }
+      const mv = BB.Hints.find(this.board, this.pieces); if (!mv) return;
+      BB.Hints.use(); BB.Audio.play('hint'); this.showHint(mv); this.renderHintBtn();
+    },
+    showHint(mv) {
+      this.clearHint(); this.kbCancel();
+      const p = this.pieces[mv.i], cells = [];
+      BB.$$('.slot')[mv.i].classList.add('hinted');
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.m[y][x]) { const k = (mv.r + y) * N + mv.c + x; cells.push(k); this.cells[k].classList.add('hintghost', 'c' + p.color); }
+      this.hint = { cells, color: p.color, i: mv.i };
+      this.hint.timer = BB.Timers.set(() => this.clearHint(), 8000, 'game');
+    },
+    clearHint() {
+      const h = this.hint; if (!h) return;
+      BB.Timers.clear(h.timer);
+      h.cells.forEach(k => this.cells[k].classList.remove('hintghost', 'c' + h.color));
+      const s = BB.$$('.slot')[h.i]; if (s) s.classList.remove('hinted');
+      this.hint = null;
+    }
+  };
+  function i0(k) { return Math.floor(k / N); }
+  function fmt(ms) { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/jumpscare.js ===== */
+/* MrBon Virus jumpscare: exactly 1 second, scream.mp3 starts with it. One failed check = one jumpscare. */
+(function (BB) {
+  'use strict';
+  const J = BB.Jumpscare = {
+    running: false, lastMs: 0,
+    preload() { const i = new Image(); i.src = 'images/mrbon-virus-head.png'; if (i.decode) i.decode().catch(() => {}); },
+    /* opts.force = true → a survival challenge is guaranteed after the jumpscare (star was tapped). */
+    start(opts) {
+      if (this.running) return;
+      if (!BB.Virus.set('JUMPSCARE')) return;
+      this.running = true; this.force = !!(opts && opts.force); BB.Profile.count('jumpscares');
+      const el = BB.$('#jumpscare'); el.hidden = false; void el.offsetWidth; el.classList.add('on'); document.body.classList.add('js-on');
+      BB.Audio.play('scream', { restart: true });
+      BB.vibrate([140, 40, 140, 40, 300]);
+      const t0 = performance.now();
+      BB.Timers.set(() => this.end(t0), 1000, 'js');
+    },
+    end(t0) {
+      if (!this.running) return;
+      this.lastMs = Math.round(performance.now() - t0);
+      this.hide();
+      BB.Audio.stop('scream', 250);
+      BB.Challenges.decide(this.force);           // forced → always a challenge; otherwise 60 % challenge / 40 % visible "lucky" result
+    },
+    hide() {
+      this.running = false; const el = BB.$('#jumpscare'); el.classList.remove('on'); el.hidden = true; document.body.classList.remove('js-on');
+    },
+    cancel() { if (!this.running) return; BB.Timers.clearGroup('js'); this.hide(); BB.Audio.stop('scream'); }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/skill-check.js ===== */
+/* SKILL CHECK: 3–5 rounds. A needle (the MrBon star) sweeps around a dial; press when it is inside the bright zone.
+ * Each round is faster and the zone narrower. Wrong timing or a missed zone = failure. */
+(function (BB) {
+  'use strict';
+  const starImg = new Image(); starImg.src = 'images/star.png';
+
+  class Skill {
+    start(root, ctx) {
+      this.ctx = ctx; this.P = ctx.diff; this.rounds = BB.rand.int(3, 5); this.round = 0; this.done = false;
+      root.innerHTML =
+        '<div class="sk"><div class="sk-round"></div><div class="sk-pips"></div>' +
+        '<canvas class="sk-canvas"></canvas>' +
+        '<button class="sk-btn" type="button"><span></span></button></div>';
+      this.root = root; this.cv = BB.$('.sk-canvas', root); this.btn = BB.$('.sk-btn', root);
+      BB.$('.sk-btn span', root).textContent = BB.t('press');
+      this.pips = BB.$('.sk-pips', root); this.pips.innerHTML = '<i></i>'.repeat(this.rounds);
+      const size = Math.round(this.cv.clientWidth || 280), dpr = Math.min(2, window.devicePixelRatio || 1);
+      this.size = size; this.cv.width = this.cv.height = Math.round(size * dpr); this.g = this.cv.getContext('2d'); this.g.scale(dpr, dpr);
+      this._down = e => { e.preventDefault(); this.press(); };
+      this._key = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); this.press(); } };
+      this.btn.addEventListener('pointerdown', this._down); window.addEventListener('keydown', this._key);
+      this.newRound();
+      this.loop = BB.Loop.add(dt => this.update(dt), 'ch');
+    }
+    newRound() {
+      const P = this.P, r = this.round;
+      this.speed = P.speed + r * P.step; this.zw = Math.max(P.minZone, P.zone - r * P.zstep);
+      this.zs = BB.rand.range(110, 335 - this.zw); this.angle = 0; this.state = 'intro'; this.t = 0; this.flash = 0;
+      BB.$('.sk-round', this.root).textContent = BB.t('round') + ' ' + (r + 1) + ' / ' + this.rounds;
+      BB.$$('i', this.pips).forEach((p, i) => p.className = i < r ? 'done' : (i === r ? 'cur' : ''));
+      BB.Audio.play('heartbeat');
+    }
+    press() {
+      if (this.done) return;
+      if (this.state === 'intro' || this.state === 'hit') return;          // needle not moving yet / already scored
+      if (this.angle >= this.zs - 1.5 && this.angle <= this.zs + this.zw + 1.5) {
+        this.state = 'hit'; this.t = 0; this.flash = 1; BB.Audio.play('hit');
+        BB.$$('i', this.pips)[this.round].className = 'done';
+      } else this.finish(false, 'r_miss');
+    }
+    update(dt) {
+      if (this.done) return;
+      this.t += dt;
+      if (this.state === 'intro') { if (this.t >= 0.95) { this.state = 'run'; this.t = 0; } }
+      else if (this.state === 'run') {
+        this.angle += this.speed * dt;
+        if (this.angle > this.zs + this.zw + 1.5) { this.finish(false, 'r_late'); return; }
+      } else if (this.state === 'hit') {
+        this.flash = Math.max(0, 1 - this.t / 0.45);
+        if (this.t >= 0.45) { this.round++; if (this.round >= this.rounds) { this.finish(true); return; } this.newRound(); }
+      }
+      this.draw();
+    }
+    draw() {
+      const g = this.g, s = this.size, c = s / 2, R = s * 0.38, lw = s * 0.085;
+      g.clearRect(0, 0, s, s);
+      const a = d => (d - 90) * Math.PI / 180;
+      const fade = this.state === 'intro' ? Math.min(1, this.t / 0.5) : 1;
+      g.globalAlpha = fade;
+      g.lineCap = 'butt'; g.lineWidth = lw;
+      g.strokeStyle = '#2a0a12'; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(255,40,50,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, R + lw / 2 + 2, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(c, c, R - lw / 2 - 2, 0, Math.PI * 2); g.stroke();
+      // zone
+      g.lineWidth = lw; g.strokeStyle = this.flash > 0 ? 'rgb(120,255,170)' : '#fff2f2'; g.shadowColor = this.flash > 0 ? '#2fdc78' : '#ff2030'; g.shadowBlur = 14 + 14 * this.flash;
+      g.beginPath(); g.arc(c, c, R, a(this.zs), a(this.zs + this.zw)); g.stroke(); g.shadowBlur = 0;
+      // needle
+      const na = a(this.angle), nx = c + Math.cos(na) * R, ny = c + Math.sin(na) * R;
+      g.strokeStyle = '#ff2030'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + Math.cos(na) * R * 0.28, c + Math.sin(na) * R * 0.28); g.lineTo(nx, ny); g.stroke();
+      const ss = s * 0.16; if (starImg.complete && starImg.naturalWidth) g.drawImage(starImg, nx - ss / 2, ny - ss * 0.5, ss, ss * starImg.naturalHeight / starImg.naturalWidth);
+      g.fillStyle = '#ff2030'; g.beginPath(); g.arc(c, c, s * 0.03, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    }
+    finish(ok, reason) {
+      if (this.done) return; this.done = true;
+      if (ok) this.ctx.win(); else this.ctx.fail(reason);
+    }
+    destroy() {
+      this.done = true; if (this.btn) this.btn.removeEventListener('pointerdown', this._down); window.removeEventListener('keydown', this._key);
+      BB.Loop.remove(this.loop);
+    }
+  }
+  BB.SkillCheck = { create: () => new Skill() };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/tap-circle.js ===== */
+/* TAP THE CIRCLE: red circles with the MrBon star appear at random positions. Each lives at most 2 s
+ * (shorter as the challenge goes on). Tap every target in time. Tapping empty space or letting one expire = failure.
+ * Hit detection is geometric (distance to the target centre), and each target can only be counted once. */
+(function (BB) {
+  'use strict';
+  class Tap {
+    start(root, ctx) {
+      this.ctx = ctx; this.P = ctx.diff; this.N = this.P.count; this.spawned = 0; this.hits = 0; this.live = []; this.recent = []; this.done = false; this.wait = 0.7;
+      root.innerHTML = '<div class="tc"><div class="tc-count"></div></div>';
+      this.root = root; this.field = BB.$('.tc', root); this.layer = ctx.layer;
+      this.count = BB.$('.tc-count', root); this.updateCount();
+      this._down = e => this.onDown(e);
+      this.layer.addEventListener('pointerdown', this._down);
+      this.loop = BB.Loop.add(dt => this.update(dt), 'ch');
+    }
+    updateCount() { this.count.textContent = this.hits + ' / ' + this.N; }
+    size() { return Math.round(BB.clamp(Math.min(window.innerWidth, window.innerHeight) * 0.25 * this.P.size, 78, 140)); }
+    spawn() {
+      const pair = this.spawned >= this.N * 0.55 && this.N - this.spawned >= 2 && BB.rand.chance(0.5);
+      const k = pair ? 2 : 1, prog = this.N > 1 ? this.spawned / (this.N - 1) : 0;
+      const life = BB.lerp(2.0, this.P.lmin, prog), size = this.size();
+      const rect = this.layer.getBoundingClientRect(), fr = this.field.getBoundingClientRect();
+      const top = Math.max(120, fr.top - rect.top);
+      for (let n = 0; n < k; n++) {
+        let x = 0, y = 0;
+        for (let i = 0; i < 40; i++) {
+          x = BB.rand.range(size / 2 + 8, rect.width - size / 2 - 8); y = BB.rand.range(top + size / 2, rect.height - size / 2 - 12);
+          if (this.live.concat(this.recent).every(t => Math.hypot(t.x - x, t.y - y) > size * 1.15)) break;
+        }
+        const el = BB.el('div', 'tc-target');
+        el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
+        el.innerHTML = '<i class="tc-life"></i><i class="tc-ring"></i><img src="images/star.png" alt="" draggable="false">';
+        this.field.appendChild(el);
+        this.live.push({ el, x, y, r: size / 2, life, age: 0, hit: false, life_el: BB.$('.tc-life', el) });
+        BB.Audio.play('star', { volume: 0.5 });
+      }
+      this.spawned += k;
+      this.wait = BB.rand.range(0.3, 0.65) * (1 - 0.35 * prog);
+    }
+    update(dt) {
+      if (this.done) return;
+      const now = performance.now();
+      this.recent = this.recent.filter(t => now < t.until);
+      for (const t of this.live) {
+        t.age += dt; const p = Math.min(1, t.age / t.life);
+        t.life_el.style.transform = 'scale(' + (1 - 0.62 * p).toFixed(3) + ')';
+        t.life_el.style.opacity = (0.35 + 0.65 * p).toFixed(2);
+        if (t.age >= t.life) { this.finish(false, 'r_tap_expired'); return; }
+      }
+      if (!this.live.length && this.spawned < this.N) { this.wait -= dt; if (this.wait <= 0) this.spawn(); }
+    }
+    onDown(e) {
+      if (this.done) return;
+      const rect = this.layer.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top, now = performance.now();
+      const tol = 10;
+      const t = this.live.find(t => !t.hit && Math.hypot(t.x - x, t.y - y) <= t.r + tol);
+      if (t) {
+        t.hit = true; this.live.splice(this.live.indexOf(t), 1);          // removed immediately: can never count twice
+        this.recent.push({ x: t.x, y: t.y, r: t.r, until: now + 180 });
+        t.el.classList.add('pop'); BB.Timers.set(() => t.el.remove(), 180, 'ch');
+        BB.Audio.play('hit'); this.hits++; this.updateCount();
+        if (this.hits >= this.N) this.finish(true);
+        return;
+      }
+      if (this.recent.some(g => now < g.until && Math.hypot(g.x - x, g.y - y) <= g.r + 16)) return;   // double-tap grace right after a hit
+      this.finish(false, 'r_tap_empty');
+    }
+    finish(ok, reason) { if (this.done) return; this.done = true; if (ok) this.ctx.win(); else this.ctx.fail(reason); }
+    destroy() { this.done = true; this.layer.removeEventListener('pointerdown', this._down); BB.Loop.remove(this.loop); }
+  }
+  BB.TapCircle = { create: () => new Tap() };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/control-minigame.js ===== */
+/* CONTROL MINIGAME: MrBon head, a horizontal red line, a moving star indicator and a timing zone.
+ * Press the button while the star is inside the zone. A wrong press is a mistake; 3 mistakes = challenge failed
+ * (and full progress loss, see challenges.js). Remaining mistakes are always visible. */
+(function (BB) {
+  'use strict';
+  const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="rot" fill="none" stroke="#ff5a68" stroke-width="3" stroke-linecap="round"><path d="M32 6v9M32 49v9M6 32h9M49 32h9"/><circle cx="32" cy="32" r="22" stroke-dasharray="10 7" opacity=".7"/></g><circle cx="32" cy="32" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="4" fill="#fff"/></svg>';
+  class Control {
+    start(root, ctx) {
+      this.ctx = ctx; this.P = ctx.diff; this.need = this.P.need; this.checks = 0; this.mistakes = 0; this.done = false;
+      this.speed = this.P.speed; this.zw = this.P.zone; this.pos = 0.05; this.dir = 1; this.state = 'run'; this.t = 0;
+      root.innerHTML =
+        '<div class="cm"><img class="cm-head" src="images/mrbon-virus-head.png" alt="" draggable="false">' +
+        '<div class="cm-info"><div class="cm-checks"></div><div class="cm-mist"><span></span><i></i><i></i><i></i></div></div>' +
+        '<div class="cm-track"><div class="cm-line"></div><div class="cm-zone"></div><img class="cm-ind" src="images/star.png" alt="" draggable="false"></div>' +
+        '<button class="cm-btn" type="button">' + HAND + '</button></div>';
+      this.root = root; this.track = BB.$('.cm-track', root); this.zone = BB.$('.cm-zone', root); this.ind = BB.$('.cm-ind', root); this.btn = BB.$('.cm-btn', root);
+      BB.$('.cm-mist span', root).textContent = BB.t('mistakes');
+      BB.$('.cm-checks', root).innerHTML = '<i></i>'.repeat(this.need); this.mistI = BB.$$('.cm-mist i', root); this.checkI = BB.$$('.cm-checks i', root);
+      this.tw = this.track.clientWidth; this.placeZone(true);
+      this._down = e => { e.preventDefault(); this.press(); };
+      this._key = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); this.press(); } };
+      this.btn.addEventListener('pointerdown', this._down); window.addEventListener('keydown', this._key);
+      this.loop = BB.Loop.add(dt => this.update(dt), 'ch');
+    }
+    placeZone(first) {
+      for (let i = 0; i < 20; i++) { this.zl = BB.rand.range(0.06, 0.94 - this.zw); if (first || Math.abs(this.zl + this.zw / 2 - this.pos) > 0.25) break; }
+      this.zone.style.left = (this.zl * 100) + '%'; this.zone.style.width = (this.zw * 100) + '%';
+    }
+    press() {
+      if (this.done || this.state !== 'run') return;
+      if (this.pos >= this.zl && this.pos <= this.zl + this.zw) {
+        this.checks++; this.checkI[this.checks - 1].classList.add('on');
+        this.state = 'freeze'; this.t = 0; this.zone.classList.add('ok'); BB.Audio.play('hit');
+        this.speed += this.P.step; this.zw = Math.max(0.09, this.zw - this.P.shrink);
+        if (this.checks >= this.need) { this.finish(true); }
+      } else {
+        this.mistakes++; this.mistI[this.mistakes - 1].classList.add('used');
+        this.root.firstChild.classList.remove('hurt'); void this.root.firstChild.offsetWidth; this.root.firstChild.classList.add('hurt');
+        BB.Audio.play('glitch3'); BB.vibrate(60);
+        this.state = 'freeze'; this.t = 0; this.zone.classList.add('bad');
+        if (this.mistakes >= 3) this.finish(false, 'r_mistakes');
+      }
+    }
+    update(dt) {
+      if (this.done) return;
+      if (this.state === 'freeze') {
+        this.t += dt;
+        if (this.t >= 0.4) { this.state = 'run'; if (this.zone.classList.contains('ok')) this.placeZone(); this.zone.classList.remove('ok', 'bad'); }
+      } else {
+        this.pos += this.dir * this.speed * dt;
+        if (this.pos >= 1) { this.pos = 1; this.dir = -1; } else if (this.pos <= 0) { this.pos = 0; this.dir = 1; }
+      }
+      this.ind.style.transform = 'translate(' + (this.pos * this.tw - 0) + 'px,-50%) translateX(-50%)';
+    }
+    finish(ok, reason) { if (this.done) return; this.done = true; if (ok) this.ctx.win(); else this.ctx.fail(reason); }
+    destroy() { this.done = true; if (this.btn) this.btn.removeEventListener('pointerdown', this._down); window.removeEventListener('keydown', this._key); BB.Loop.remove(this.loop); }
+  }
+  BB.ControlMinigame = { create: () => new Control() };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/challenges.js ===== */
+/* Survival challenge manager.
+ * After the jumpscare: 60 % a challenge starts (random one of three), 40 % nothing.
+ * The one-minute virus sound plays while a challenge is active; the challenge is also capped at 60 s.
+ *
+ * DEFINED FAILURE RULES (shown to the player on the result card):
+ *   SKILL_CHECK      wrong timing / missed zone  → lose 15 % of the current score (never drops below the current level's start)
+ *   TAP_THE_CIRCLE   missed or expired target     → lose 25 % of the current score (same floor)
+ *   CONTROL_MINIGAME 3 mistakes                   → COMPLETE progress loss: score, level and board are reset
+ *                                                   (best score, trophies, statistics, settings and hints are kept)
+ *   Running out of the 60 s cap counts as a failure of that challenge with the same consequence. */
+(function (BB) {
+  'use strict';
+  const RULES = {
+    SKILL_CHECK: { type: 'penalty', pct: 0.15 },
+    TAP_THE_CIRCLE: { type: 'penalty', pct: 0.25 },
+    CONTROL_MINIGAME: { type: 'reset' }
+  };
+  BB.FailureRules = RULES;
+
+  BB.Diff = {
+    easy:   { gap: [45, 90], skill: { speed: 150, step: 22, zone: 62, zstep: 3, minZone: 38 },  tap: { count: 8,  lmin: 1.5, size: 1.0 },  control: { need: 4, speed: 0.55, zone: 0.27, step: 0.06, shrink: 0.012 } },
+    normal: { gap: [30, 70], skill: { speed: 190, step: 28, zone: 50, zstep: 4, minZone: 30 },  tap: { count: 10, lmin: 1.2, size: 0.92 }, control: { need: 5, speed: 0.75, zone: 0.2,  step: 0.08, shrink: 0.015 } },
+    hard:   { gap: [20, 50], skill: { speed: 235, step: 34, zone: 40, zstep: 4, minZone: 24 },  tap: { count: 13, lmin: 0.95, size: 0.85 }, control: { need: 7, speed: 0.95, zone: 0.15, step: 0.1,  shrink: 0.012 } }
+  };
+  const CAP = 60;
+  const KEY = { SKILL_CHECK: 'skill', TAP_THE_CIRCLE: 'tap', CONTROL_MINIGAME: 'control' };
+  const NAME = { SKILL_CHECK: 'ch_skill', TAP_THE_CIRCLE: 'ch_tap', CONTROL_MINIGAME: 'ch_control' };
+  const MOD = () => ({ SKILL_CHECK: BB.SkillCheck, TAP_THE_CIRCLE: BB.TapCircle, CONTROL_MINIGAME: BB.ControlMinigame });
+
+  const C = BB.Challenges = {
+    name: '', last: '', inst: null, ended: true, clock: 0,
+
+    /* force = true: a challenge ALWAYS starts (the player tapped the red star).
+     * force = false: 60 % challenge, 40 % a short visible "lucky" banner (never a silent return to the board).
+     * The challenge is random among the three but never the same one twice in a row. */
+    decide(force) {
+      if (!BB.Virus.set('CHALLENGE_DECISION')) { BB.Virus.abort(); BB.Virus.returnToNormal(); return; }
+      if (force || BB.rand.chance(0.6)) {
+        const all = ['SKILL_CHECK', 'TAP_THE_CIRCLE', 'CONTROL_MINIGAME'], pool = all.filter(n => n !== this.last);
+        const name = BB.rand.pick(pool); this.last = name;
+        try { this.start(name); } catch (e) { console.error(e); }
+        if (BB.Virus.state !== name) { this.cancel(); BB.Virus.abort(); BB.Virus.returnToNormal(); }   // safety net: never leave the player stuck
+      } else this.lucky();
+    },
+    lucky() {
+      const b = BB.$('#lucky'); if (!b) { BB.Virus.returnToNormal(); return; } b.hidden = false; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+      BB.Audio.play('glitch2'); BB.vibrate(40);
+      BB.Timers.set(() => { b.hidden = true; b.classList.remove('on'); BB.Virus.returnToNormal(); }, 1800, 'ch2');
+    },
+
+    start(name) {
+      if (!BB.Virus.set(name)) return;
+      this.name = name; this.ended = false; this.clock = 0;
+      const layer = BB.$('#challenge'), body = BB.$('#ch-body');
+      body.innerHTML = ''; BB.$('#ch-result').hidden = true; BB.$('#ch-result').className = 'ch-result';
+      BB.$('#ch-name').textContent = BB.t(NAME[name]); BB.$('#ch-hint').textContent = BB.t(NAME[name] + '_h');
+      layer.hidden = false; void layer.offsetWidth; layer.classList.add('on'); document.body.classList.add('ch-on');
+      BB.Audio.pauseAmbient(); BB.Audio.play('virus', { restart: true });
+      const bar = BB.$('#ch-timer'); bar.style.transform = 'scaleX(1)';
+      BB.Loop.add(dt => {                                  // 60 s cap, driven by accumulated time (pauses when the tab is hidden)
+        if (this.ended) return;
+        this.clock += dt; bar.style.transform = 'scaleX(' + Math.max(0, 1 - this.clock / CAP).toFixed(4) + ')';
+        if (this.clock >= CAP) this.fail('r_time');
+      }, 'ch');
+      this.inst = MOD()[name].create();
+      this.inst.start(body, { layer, diff: BB.Diff[BB.Storage.data.settings.difficulty][KEY[name]], win: () => this.win(), fail: r => this.fail(r) });
+    },
+
+    win() {
+      if (this.ended) return; this.ended = true;
+      this.stopInst(); BB.Audio.stop('virus');
+      BB.Virus.set('CHALLENGE_SUCCESS');
+      BB.Audio.play('success');
+      BB.Profile.count('challengesWon'); BB.Profile.unlock('survive');
+      this.showResult(true, BB.t('chPassed'), '', '', false);
+      BB.Timers.set(() => this.close(), 1300, 'ch2');
+    },
+
+    fail(reasonKey) {
+      if (this.ended) return; this.ended = true;
+      this.stopInst(); BB.Audio.stop('virus');
+      BB.Virus.set('CHALLENGE_FAILURE');
+      BB.Audio.play('failure'); BB.Audio.play('glitch2'); BB.vibrate([80, 30, 80, 30, 200]);
+      BB.Profile.count('challengesLost');
+      const rule = RULES[this.name]; let pen;
+      if (rule.type === 'penalty') { const lost = BB.Game.applyPenalty(rule.pct); pen = BB.t(lost ? 'penaltyScore' : 'penaltyNone', { n: lost }); }
+      else { BB.Game.resetRun(); pen = BB.t('progressLost'); }
+      this.showResult(false, BB.t('chFailed'), BB.t(reasonKey), pen, true);
+    },
+
+    showResult(ok, title, text, pen, button) {
+      const r = BB.$('#ch-result'); r.className = 'ch-result ' + (ok ? 'ok' : 'bad'); r.hidden = false;
+      BB.$('#cr-title').textContent = title; BB.$('#cr-text').textContent = text; BB.$('#cr-penalty').textContent = pen;
+      const b = BB.$('#cr-btn'); b.hidden = !button; b.textContent = BB.t('cont'); b.onclick = () => this.close();
+    },
+
+    stopInst() { if (this.inst) { try { this.inst.destroy(); } catch (e) { console.error(e); } this.inst = null; } BB.Loop.clearGroup('ch'); },
+
+    /* Result card dismissed: remove all infection effects, return to the puzzle. */
+    close() {
+      if (BB.Virus.state !== 'CHALLENGE_SUCCESS' && BB.Virus.state !== 'CHALLENGE_FAILURE') return;
+      this.hideLayer(); BB.Game.renderHud(); BB.Virus.returnToNormal();
+    },
+    hideLayer() {
+      const layer = BB.$('#challenge'); layer.classList.remove('on'); layer.hidden = true; BB.$('#ch-body').innerHTML = ''; BB.$('#ch-result').hidden = true;
+      document.body.classList.remove('ch-on');
+    },
+    cancel() {
+      if (this.ended && BB.$('#challenge').hidden && (!BB.$('#lucky') || BB.$('#lucky').hidden)) return;
+      this.ended = true; this.stopInst(); BB.Timers.clearGroup('ch'); BB.Timers.clearGroup('ch2'); this.hideLayer(); BB.Audio.stop('virus');
+      const lk = BB.$('#lucky'); if (lk) { lk.hidden = true; lk.classList.remove('on'); }
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/virus.js ===== */
+/* MrBon Virus: global horror state machine + random scheduler. Only ONE major event can run at a time. */
+(function (BB) {
+  'use strict';
+  const ALLOWED = {
+    NORMAL: ['MOVEMENT_CHECK', 'CHALLENGE_DECISION', 'JUMPSCARE', 'GAME_OVER', 'VICTORY'],
+    MOVEMENT_CHECK: ['NORMAL', 'JUMPSCARE', 'GAME_OVER', 'VICTORY'],
+    JUMPSCARE: ['CHALLENGE_DECISION', 'NORMAL', 'GAME_OVER', 'VICTORY'],
+    CHALLENGE_DECISION: ['NORMAL', 'SKILL_CHECK', 'TAP_THE_CIRCLE', 'CONTROL_MINIGAME'],
+    SKILL_CHECK: ['CHALLENGE_SUCCESS', 'CHALLENGE_FAILURE', 'NORMAL'],
+    TAP_THE_CIRCLE: ['CHALLENGE_SUCCESS', 'CHALLENGE_FAILURE', 'NORMAL'],
+    CONTROL_MINIGAME: ['CHALLENGE_SUCCESS', 'CHALLENGE_FAILURE', 'NORMAL'],
+    CHALLENGE_SUCCESS: ['NORMAL'],
+    CHALLENGE_FAILURE: ['NORMAL', 'GAME_OVER'],
+    GAME_OVER: ['NORMAL'],
+    VICTORY: ['NORMAL']
+  };
+  const V = BB.Virus = {
+    state: 'NORMAL', log: [],
+    set(to) {
+      if (to === this.state) return false;
+      if (!(ALLOWED[this.state] || []).includes(to)) { console.warn('[virus] blocked', this.state, '->', to); return false; }
+      this.log.push(this.state + '>' + to); if (this.log.length > 40) this.log.shift();
+      this.state = to; document.body.dataset.vstate = to; return true;
+    },
+    /* ---- scheduler: random, never fixed intervals ---- */
+    startScheduler(kind) {
+      this.stopScheduler();
+      if (!BB.Game.active || this.state !== 'NORMAL') return;
+      const g = BB.Diff[BB.Storage.data.settings.difficulty].gap;
+      const s = kind === 'first' ? BB.rand.range(18, 40) : BB.rand.range(g[0], g[1]);
+      this.nextAt = Date.now() + s * 1000;
+      BB.Timers.set(() => this.tick(), s * 1000, 'sched');
+    },
+    stopScheduler() { BB.Timers.clearGroup('sched'); this.nextAt = 0; },
+    tick() {
+      if (!BB.Game.active || this.state !== 'NORMAL') return;
+      if (!BB.Game.isIdle()) { BB.Timers.set(() => this.tick(), 1200, 'sched'); return; }   // never interrupt a drag / animation
+      BB.MovementCheck.start();
+    },
+    returnToNormal() {
+      this.set('NORMAL');
+      BB.Audio.resumeAmbient();
+      this.startScheduler();
+    },
+    /* Kill every running event and clean timers / loops / audio. */
+    abort() {
+      BB.MovementCheck.cancel(true); BB.Jumpscare.cancel(); BB.Challenges.cancel();
+      this.stopScheduler();
+      ['mc', 'mcfx', 'js', 'ch', 'ch2'].forEach(g => { BB.Timers.clearGroup(g); BB.Loop.clearGroup(g); });
+      BB.Audio.stopHorror();
+      this.state = 'NORMAL'; document.body.dataset.vstate = 'NORMAL';
+    },
+    /* Puzzle ended (game over / victory): nothing horror may continue. */
+    onEnd(kind) { this.abort(); this.set(kind); },
+    /* Dev/test helper: ?debug=1 shows buttons that call this. */
+    debugStart(what) {
+      if (this.state !== 'NORMAL' || !BB.Game.active) return false;
+      this.stopScheduler();
+      if (what === 'check') BB.MovementCheck.start();
+      else if (what === 'jumpscare') { this.set('MOVEMENT_CHECK'); BB.Jumpscare.start(); }
+      else { this.set('CHALLENGE_DECISION'); BB.Challenges.start({ skill: 'SKILL_CHECK', tap: 'TAP_THE_CIRCLE', control: 'CONTROL_MINIGAME' }[what]); }
+      return true;
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/virus-events.js ===== */
+/* MOVEMENT CHECK — the hidden event.
+ * 5–10 s (random). movement-check.mp3 (10 s of TV static) starts at t=0, a static swell builds from 1.1 s, the first red star
+ * locks on at t=2 s, then more stars + random glitch bursts (classic / rgb split / static / tear / blackout / shake) follow. NO text, NO warning, NO virus head is shown. Any tap / click / key press = fail.
+ * Input is monitored ONLY while the check is active (listeners are attached on start, removed on end). */
+(function (BB) {
+  'use strict';
+  const FIRST_STAR_MS = 2000;
+  const IGNORED_KEYS = /^(Shift|Control|Alt|Meta|CapsLock|NumLock|ScrollLock|OS|ContextMenu|Dead|Process|Unidentified|F\d+|PrintScreen|Escape)$/;
+
+  const M = BB.MovementCheck = {
+    active: false, failed: false, dur: 0, t0: 0, stars: [], _h: null,
+
+    start() {
+      if (this.active || !BB.Virus.set('MOVEMENT_CHECK')) return false;
+      this.active = true; this.failed = false; this.stars = [];
+      BB.Game.cancelDrag(); BB.Game.clearHint(); BB.Game.kbCancel();
+      this.dur = Math.round(BB.rand.range(5000, 10000)); this.t0 = performance.now();
+
+      const layer = BB.$('#mc-layer'); BB.$('#mc-stars').innerHTML = '';
+      layer.classList.remove('out'); layer.classList.add('on'); document.body.classList.add('mc-on');
+      BB.Audio.pauseAmbient();
+      BB.Audio.play('movement', { restart: true });
+      this.noiseLoop();
+
+      // stars: first at 2 s, then every 1.1–1.8 s while there is still time left
+      let t = FIRST_STAR_MS, n = 0;
+      while (t < this.dur - 600 && n < 4) { BB.Timers.set(() => this.spawnStar(), t, 'mc'); n++; t += BB.rand.range(1100, 1800); }
+      // rising static swell peaks exactly when the first star locks on (t = 2 s)
+      BB.Timers.set(() => BB.Audio.play('swell'), Math.max(0, FIRST_STAR_MS - 900), 'mc');
+      // glitch bursts at random moments (a first small one before the first star builds tension)
+      this.scheduleGlitch(BB.rand.range(700, 1300));
+      BB.Timers.set(() => this.finish(), this.dur, 'mc');
+
+      this._h = e => this.onInput(e);
+      window.addEventListener('pointerdown', this._h, true);
+      window.addEventListener('keydown', this._h, true);
+      return true;
+    },
+
+    /* Real, trusted, new input only. Scrolling, moves, key repeats, modifier/OS keys are ignored. */
+    onInput(e) {
+      if (!this.active || this.failed || !e.isTrusted) return;
+      if (e.type === 'keydown') {
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || IGNORED_KEYS.test(e.key)) return;
+      } else if (e.type === 'pointerdown') {
+        if (e.pointerType === 'mouse' && e.button > 2) return;
+        this.fail(this.hitStar(e.clientX, e.clientY) ? 'star' : 'input'); return;
+      }
+      this.fail('input');
+    },
+
+    /* Geometric hit test against the visible red stars (the star layer itself never receives pointer events).
+     * Only a press inside 85 % of a star's radius counts as "tapping the star". */
+    hitStar(x, y) { return this.stars.some(s => Math.hypot(s.x - x, s.y - y) <= s.r * 0.85); },
+
+    /* kind: 'star' = the player tapped a red star → jumpscare, then a survival challenge ALWAYS starts.
+     *       'input' = any other press/key during the check → jumpscare, then the usual 60 % / 40 % decision. */
+    fail(kind) {
+      if (!this.active || this.failed) return;          // exactly one failure → exactly one jumpscare
+      this.failed = true; this.detach();
+      BB.Audio.stop('movement'); BB.Audio.stopFx(); BB.Profile.count('checksFailed');
+      this.cleanup(false);
+      BB.Jumpscare.start({ force: kind === 'star' });
+    },
+
+    finish() {
+      if (!this.active || this.failed) return;
+      this.detach(); BB.Audio.stop('movement', 120); BB.Audio.stopFx();   // sound never outlives the event
+      const n = BB.Profile.count('checksPassed'); if (n >= 3) BB.Profile.unlock('still');
+      BB.Audio.play('success');
+      this.cleanup(true);
+      BB.Virus.returnToNormal();
+    },
+
+    /* Called when the tab is hidden, the game exits, etc.: no penalty, no result. */
+    cancel(silent) {
+      if (!this.active) return;
+      this.detach(); BB.Audio.stop('movement'); BB.Audio.stopFx(); this.cleanup(false);
+      if (!silent) BB.Virus.returnToNormal();
+    },
+
+    detach() {
+      if (this._h) { window.removeEventListener('pointerdown', this._h, true); window.removeEventListener('keydown', this._h, true); this._h = null; }
+    },
+    cleanup(animated) {
+      this.active = false;
+      BB.Timers.clearGroup('mc'); BB.Loop.clearGroup('mc');
+      document.body.classList.remove('mc-on', 'glitch1', 'glitch2', 'glitch3', 'rgb', 'mc-shake');
+      BB.$$('.mc-slice, .mc-sweep, .mc-black').forEach(e => e.remove());
+      const layer = BB.$('#mc-layer');
+      const done = () => { layer.classList.remove('on', 'out'); BB.$('#mc-stars').innerHTML = ''; this.stars = []; };
+      if (animated) { layer.classList.add('out'); BB.$$('.mc-star').forEach(s => s.classList.add('gone')); BB.Timers.set(done, 280, 'mcfx'); }
+      else done();
+    },
+
+    /* ---------- visuals ---------- */
+    spawnStar() {
+      if (!this.active || this.failed) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const size = BB.clamp(Math.min(vw, vh) * 0.3, 110, 190), m = size / 2 + 12;
+      let x = 0, y = 0;
+      for (let i = 0; i < 30; i++) {
+        x = BB.rand.range(m, vw - m); y = BB.rand.range(m + 40, vh - m);
+        if (this.stars.every(s => Math.hypot(s.x - x, s.y - y) > size * 1.25)) break;
+      }
+      this.stars.push({ x, y, r: size / 2 });
+      const el = BB.el('div', 'mc-star');
+      el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px;--d:' + BB.rand.range(2.2, 3.6).toFixed(2) + 's';
+      el.innerHTML = '<img src="images/star.png" alt="" draggable="false">';
+      BB.$('#mc-stars').appendChild(el);
+      // lock-on: metallic ping + hard glitch + red scan sweep + chromatic flash
+      BB.Audio.play('lock'); this.sweep(); this.burst('rgb', true); this.burst('classic', true);
+      if (BB.rand.chance(0.7)) BB.Audio.play('glitch' + BB.rand.int(1, 6));
+      BB.vibrate(25);
+    },
+    sweep() {
+      if (document.body.classList.contains('q-low')) return;
+      const e = BB.el('div', 'mc-sweep'); BB.$('#mc-layer').appendChild(e); BB.Timers.set(() => e.remove(), 900, 'mc');
+    },
+    scheduleGlitch(delay) {
+      BB.Timers.set(() => {
+        if (!this.active || this.failed) return;
+        this.burst(BB.rand.pick(['classic', 'classic', 'rgb', 'rgb', 'static', 'static', 'tear', 'tear', 'blackout', 'shake']));
+        this.scheduleGlitch(BB.rand.range(500, 1300));
+      }, delay, 'mc');
+    },
+    /* One glitch burst = one visual + one matching sound. kind: classic | rgb | static | tear | blackout | shake */
+    burst(kind, quiet) {
+      if (!this.active || this.failed) return;
+      const b = document.body, hi = b.classList.contains('q-high'), layer = BB.$('#mc-layer');
+      const timed = (cls, ms) => { b.classList.add(cls); BB.Timers.set(() => b.classList.remove(cls), ms, 'mc'); };
+      let snd = null;
+      if (kind === 'classic') {
+        const cls = 'glitch' + BB.rand.int(1, 3);
+        b.classList.remove('glitch1', 'glitch2', 'glitch3'); timed(cls, BB.rand.range(90, 190));
+        this.slices(hi ? BB.rand.int(1, 3) : 0, 40); snd = 'glitch' + BB.rand.int(1, 3);
+      } else if (kind === 'rgb') { timed('rgb', BB.rand.range(120, 260)); snd = BB.rand.pick(['glitch4', 'glitch5']); }
+      else if (kind === 'static') { this.boostUntil = performance.now() + BB.rand.range(110, 260); snd = 'static'; }
+      else if (kind === 'tear') { this.slices(BB.rand.int(3, 6), 90); timed('glitch2', 130); snd = 'tear'; }
+      else if (kind === 'blackout') {
+        const k = BB.el('div', 'mc-black'); layer.appendChild(k);
+        BB.Timers.set(() => k.classList.add('off'), 70, 'mc'); BB.Timers.set(() => k.classList.remove('off'), 130, 'mc'); BB.Timers.set(() => k.remove(), 230, 'mc');
+        snd = 'glitch6';
+      } else if (kind === 'shake') { timed('mc-shake', 240); snd = BB.rand.pick(['glitch5', 'glitch1']); }
+      if (snd && !quiet) BB.Audio.play(snd);
+    },
+    slices(n, dx) {
+      for (let i = 0; i < n; i++) {
+        const s = BB.el('div', 'mc-slice'); s.style.top = BB.rand.range(0, 92) + '%'; s.style.height = BB.rand.range(2, 12) + '%'; s.style.setProperty('--dx', BB.rand.range(-dx, dx) + 'px');
+        BB.$('#mc-layer').appendChild(s); BB.Timers.set(() => s.remove(), BB.rand.range(110, 200), 'mc');
+      }
+    },
+    /* Cheap TV-static overlay (low-res canvas stretched), intensity ramps up with time. */
+    noiseLoop() {
+      const cv = BB.$('#mc-noise'); if (document.body.classList.contains('q-low')) { cv.style.display = 'none'; return; }
+      cv.style.display = ''; cv.width = 96; cv.height = 96;
+      const ctx = cv.getContext('2d'), img = ctx.createImageData(96, 96); let acc = 0;
+      BB.Loop.add(dt => {
+        acc += dt; if (acc < 0.06) return; acc = 0;
+        const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = (BB.rand.float() * 255) | 0; d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255; }
+        ctx.putImageData(img, 0, 0);
+        const p = BB.clamp((performance.now() - this.t0) / this.dur, 0, 1);
+        cv.style.opacity = (0.05 + 0.13 * p + (BB.rand.chance(0.04) ? 0.12 : 0) + (performance.now() < (this.boostUntil || 0) ? 0.35 : 0)).toFixed(3);
+      }, 'mc');
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/background.js ===== */
+/* Floating translucent blocks behind the UI. Pure decoration: pointer-events none, paused when hidden, off on low quality. */
+(function (BB) {
+  'use strict';
+  const COLORS = ['75,229,132', '75,155,255', '155,107,255', '255,176,46', '255,92,168', '53,224,230'];
+  let cv, g, W = 0, H = 0, dpr = 1, items = [], quality = 'high', loop = 0, acc = 0;
+  function rr(x, y, s, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + s, y, x + s, y + s, r); g.arcTo(x + s, y + s, x, y + s, r); g.arcTo(x, y + s, x, y, r); g.arcTo(x, y, x + s, y, r); g.closePath(); }
+  function build() {
+    const n = quality === 'high' ? 16 : quality === 'medium' ? 8 : 0;
+    items = [];
+    for (let i = 0; i < n; i++) items.push({
+      x: BB.rand.range(0, W), y: BB.rand.range(0, H), s: BB.rand.range(26, 84), rot: BB.rand.range(0, 6.28), vr: BB.rand.range(-0.12, 0.12),
+      vx: BB.rand.range(-9, 9), vy: BB.rand.range(-12, -3), a: BB.rand.range(0.05, 0.13), c: BB.rand.pick(COLORS)
+    });
+  }
+  function resize() {
+    dpr = Math.min(1.5, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); build(); draw(0);
+  }
+  function draw(dt) {
+    g.clearRect(0, 0, W, H);
+    for (const b of items) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+      if (b.y < -b.s) { b.y = H + b.s; b.x = BB.rand.range(0, W); } if (b.x < -b.s) b.x = W + b.s; if (b.x > W + b.s) b.x = -b.s;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.rot);
+      rr(-b.s / 2, -b.s / 2, b.s, b.s * 0.2); g.fillStyle = 'rgba(' + b.c + ',' + b.a + ')'; g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = 'rgba(' + b.c + ',' + (b.a * 1.6) + ')'; g.stroke(); g.restore();
+    }
+  }
+  BB.Background = {
+    init() {
+      cv = BB.$('#bg'); g = cv.getContext('2d'); window.addEventListener('resize', resize); resize(); this.run();
+    },
+    run() {
+      if (loop) BB.Loop.remove(loop);
+      loop = BB.Loop.add(dt => { acc += dt; if (acc < 1 / 30) return; draw(acc); acc = 0; }, 'bg');
+    },
+    setQuality(q) { if (q === quality && items.length) return; quality = q; if (cv) { build(); draw(0); } }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: js/main.js ===== */
+/* Boot, screen/overlay management, platform protection, debug helpers. */
+(function (BB) {
+  'use strict';
+  let current = 'lobby', settingsFrom = 'lobby', toastT = 0;
+  BB.bootErrors = BB.bootErrors || [];
+
+  /* Run one start-up step. A failing module is recorded (and shown by the on-screen diagnostic) but can never stop the
+   * other modules or the lobby buttons from starting. */
+  function step(name, fn) {
+    try { fn(); } catch (e) {
+      BB.bootErrors.push(name + ': ' + ((e && e.message) || e));
+      try { console.error('[BlockBon] ' + name, e); } catch (x) { /* ignore */ }
+      if (window.__bbDiag) window.__bbDiag();
+    }
+  }
+  const byId = id => document.getElementById(id);
+
+  BB.UI = {
+    show(name) {
+      current = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+      step('open ' + name, () => {
+        if (name === 'settings') BB.Settings.refreshStatus();
+        if (name === 'profile') { BB.Profile.refresh(); BB.Cloud.render(); }
+        if (name === 'game') requestAnimationFrame(() => step('game layout', () => BB.Game.layout()));
+      });
+    },
+    overlay(id, on) { const e = byId(id); if (e) e.hidden = !on; },
+    toast(msg) {
+      const t = byId('toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toastT);
+      toastT = setTimeout(() => { t.hidden = true; }, 2600);
+    },
+    get current() { return current; }
+  };
+
+  /* Lobby / navigation. Bound FIRST and with plain DOM calls only, so the Play / Settings / Profile / Back buttons work
+   * even if some other script failed to load. Each handler is isolated too. */
+  function bindNavigation() {
+    const sfx = () => { try { BB.Audio.play('click'); } catch (e) { /* audio is optional for navigation */ } };
+    const on = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.addEventListener('click', () => step('button ' + sel, () => { sfx(); fn(el); })));
+    on('#btn-play', () => BB.Game.enter());
+    on('#btn-settings', () => { settingsFrom = 'lobby'; BB.UI.show('settings'); });
+    on('#btn-profile', () => BB.UI.show('profile'));
+    on('#pa-settings', () => { settingsFrom = 'game'; BB.UI.overlay('ov-pause', false); BB.UI.show('settings'); });
+    on('[data-action="back"]', () => {
+      if (current === 'settings' && settingsFrom === 'game') { BB.UI.show('game'); BB.UI.overlay('ov-pause', true); }
+      else BB.UI.show('lobby');
+    });
+  }
+
+  function boot() {
+    bindNavigation();
+    step('storage', () => BB.Storage.load());
+    step('language', () => BB.setLang(BB.Storage.data.settings.lang));
+    step('audio preload', () => { BB.Audio.preload(); BB.Jumpscare.preload(); });
+    step('settings', () => BB.Settings.init());
+    step('profile', () => BB.Profile.init());
+    step('cloud', () => BB.Cloud.init());
+    step('game', () => BB.Game.init());
+    step('background', () => BB.Background.init());
+    step('apply settings', () => { BB.Settings.apply(); BB.Profile.refresh(); });
+    step('storage status', () => {
+      byId('storage-status').hidden = BB.Storage.available;
+      if (!BB.Storage.available) BB.UI.toast(BB.t('storageBad'));
+    });
+
+    // Audio can only start after a real user gesture; unlock on the first one and be honest if it is still blocked.
+    step('audio unlock', () => {
+      const unlock = () => {
+        try { BB.Audio.init(); BB.Audio.startAmbient(); } catch (e) { return; }
+        if (BB.Audio.unlocked) { window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('keydown', unlock, true); }
+      };
+      window.addEventListener('pointerdown', unlock, true); window.addEventListener('keydown', unlock, true);
+    });
+
+    // Keep the game area free from accidental browser behaviour. Nothing outside the game is touched.
+    step('browser guards', () => {
+      const guarded = '#screen-game, #drag-layer, #challenge, #mc-layer, #jumpscare';
+      document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(guarded)) e.preventDefault(); });
+      document.addEventListener('dragstart', e => { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+      document.addEventListener('selectstart', e => { const t = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (t && t.closest && t.closest(guarded)) e.preventDefault(); });
+      ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+    });
+
+    // Tab hidden: freeze audio, abort a running movement check without penalty.
+    step('visibility', () => {
+      document.addEventListener('visibilitychange', () => {
+        step('visibility change', () => { if (document.hidden) { BB.MovementCheck.cancel(false); BB.Audio.suspend(); } else BB.Audio.resume(); });
+      });
+      window.addEventListener('pagehide', () => { try { BB.Audio.stopAll(); } catch (e) { /* ignore */ } });
+    });
+
+    if (/[?&]debug\b/.test(location.search)) step('debug panel', debugPanel);
+    BB.booted = true;
+    if (BB.bootErrors.length && window.__bbDiag) window.__bbDiag();
+  }
+
+  function debugPanel() {
+    const p = BB.el('div', 'debug');
+    p.innerHTML = ['check', 'jumpscare', 'skill', 'tap', 'control'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('') + '<button type="button" data-k="score">+500</button>';
+    p.addEventListener('click', e => {
+      const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+      if (k === 'score') { BB.Game.addScore(500); BB.Game.afterMove(); return; }
+      BB.Virus.debugStart(k);
+    });
+    document.body.appendChild(p);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})(window.BB = window.BB || {});
+
+</script>
+</body>
+</html>
