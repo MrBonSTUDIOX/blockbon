@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="bb-build" content="single-20261129-fb">
+<meta name="bb-build" content="single-20261129-acct">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050a1c">
 <meta name="color-scheme" content="dark">
@@ -406,6 +406,27 @@ body.mc-shake #app{animation:shake .24s linear}
 @media (prefers-reduced-motion:reduce){.lobby-head,#screen-lobby .btn,#screen-lobby .btn::before{animation:none}}
 @media (max-height:480px){.lobby-head{display:none}}
 
+
+/* ---- login gate + leaderboard ---- */
+#screen-login{overflow:hidden}
+.login-center{position:relative;z-index:2;flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-bottom:6vh}
+.login-msg{margin:0;max-width:min(86vw,340px);text-align:center;font-size:15px;line-height:1.45;color:#dfe9ff}
+.login-note{max-width:min(86vw,340px);text-align:center}
+.lb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.lb-tabs button{appearance:none;border:2px solid var(--line);background:rgba(11,26,66,.85);color:#cfe0ff;border-radius:12px;padding:10px 8px;font:700 12.5px/1.2 var(--font);letter-spacing:.03em;cursor:pointer}
+.lb-tabs button.on{background:linear-gradient(#a8161b,#5e0809);border-color:#ff4a56;color:#fff;box-shadow:0 0 14px rgba(255,31,45,.35)}
+.lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lb-row{display:grid;grid-template-columns:34px 44px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(16,38,92,.5);border:1px solid rgba(47,123,255,.25)}
+.lb-row.me{border-color:#ff4a56;background:rgba(120,12,20,.45)}
+.lb-rank{font:900 18px/1 var(--title);text-align:center;color:#9fb6e6}
+.lb-row:nth-child(1) .lb-rank{color:#ffd24a}.lb-row:nth-child(2) .lb-rank{color:#d7dde8}.lb-row:nth-child(3) .lb-rank{color:#e39a5a}
+.lb-who{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lb-who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-who small{color:#8fb4ff;font:600 11.5px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.lb-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.lb-stats span{font-size:12px;font-weight:700;background:rgba(0,0,0,.3);border-radius:8px;padding:4px 8px;color:#e8f0ff;white-space:nowrap}
+.lb-stats span.hot{background:#2b4aa8}
+
 /* ---- Google sign-in (Firebase Authentication) ---- */
 .btn-google{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:min(78vw,320px);padding:13px 22px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#3c4043;
   font:600 16px/1 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4);animation:none!important}
@@ -430,7 +451,40 @@ body.mc-shake #app{animation:shake .24s linear}
 <main id="app">
 
   <!-- ============ LOBBY ============ -->
-  <section id="screen-lobby" class="screen active">
+  <!-- ===================== LOGIN GATE: nothing else is reachable until a Google account is signed in ===================== -->
+  <section id="screen-login" class="screen active">
+    <div class="login-center">
+      <h1 class="title has-logo" aria-label="BLOCK BON by MrBon StudioX"><span class="logo-plate"><img src="images/blockbon-logo.png" alt="BLOCK BON by MrBon StudioX" draggable="false"></span></h1>
+      <p id="login-msg" class="login-msg"></p>
+      <button id="btn-google" class="btn-google js-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
+        <p id="auth-hint" class="auth-hint" hidden></p>
+      <p id="auth-hint" class="auth-hint" hidden></p>
+      <button id="btn-retry" class="btn btn-small" type="button" hidden data-i18n="retry">Повторить</button>
+      <p class="note login-note" data-i18n="loginWhy"></p>
+    </div>
+    <img class="lobby-head" src="images/mrbon-virus-head.png" alt="" draggable="false">
+  </section>
+
+  <!-- ===================== LEADERBOARD ===================== -->
+  <section id="screen-leaderboard" class="screen">
+    <div class="panel scroll">
+      <header class="panel-head">
+        <button class="icon-btn back" data-action="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 data-i18n="leaderboard">ТАБЛИЦА ЛИДЕРОВ</h2>
+        <button id="lb-refresh" class="icon-btn" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+      </header>
+      <div id="lb-tabs" class="lb-tabs" role="tablist">
+        <button type="button" role="tab" data-k="wins" class="on" data-i18n="lbWins">Больше всего побед</button>
+        <button type="button" role="tab" data-k="trophies" data-i18n="lbTrophies">Больше всего трофеев</button>
+        <button type="button" role="tab" data-k="level" data-i18n="lbLevel">Высший уровень</button>
+        <button type="button" role="tab" data-k="rating" data-i18n="lbBest">Лучшие игроки</button>
+      </div>
+      <p id="lb-status" class="note"></p>
+      <ol id="lb-list" class="lb-list"></ol>
+    </div>
+  </section>
+
+  <section id="screen-lobby" class="screen">
     <header class="lobby-top">
       <button id="btn-profile" class="chip" type="button">
         <img id="lobby-avatar" class="avatar" referrerpolicy="no-referrer" src="images/avatar-default.png" alt="" draggable="false">
@@ -445,9 +499,8 @@ body.mc-shake #app{animation:shake .24s linear}
       <h1 class="title has-logo" aria-label="BLOCK BON by MrBon StudioX"><span class="logo-plate"><img src="images/blockbon-logo.png" alt="BLOCK BON by MrBon StudioX" draggable="false"></span></h1>
       <div class="lobby-buttons">
         <button id="btn-play" class="btn btn-primary btn-xl" type="button" data-i18n="play">ИГРАТЬ</button>
+        <button id="btn-leaderboard" class="btn btn-xl" type="button" data-i18n="leaderboard">ТАБЛИЦА ЛИДЕРОВ</button>
         <button id="btn-settings" class="btn btn-xl" type="button" data-i18n="settings">НАСТРОЙКИ</button>
-        <button id="btn-google" class="btn-google js-google" type="button" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
-        <p id="auth-hint" class="auth-hint" hidden></p>
       </div>
     </div>
 
@@ -550,11 +603,7 @@ body.mc-shake #app{animation:shake .24s linear}
           <div class="a-id"><small data-i18n="authId">Player ID</small><code id="a-id">…</code><button id="btn-copy-id" class="btn btn-small" type="button" data-i18n="authCopy">Копировать</button></div>
           <button id="btn-signout" class="btn btn-small btn-danger" type="button" data-i18n="logout">Выйти</button>
         </div>
-        <div id="auth-out" hidden>
-          <button id="btn-google-2" class="btn-google js-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
-        </div>
         <p id="auth-note" class="note"></p>
-        <p id="auth-guest" class="note" data-i18n="guestNote"></p>
       </div>
 
       <h3 class="sub" data-i18n="stats">Статистика</h3>
@@ -732,7 +781,7 @@ BB.Config = {
 /* Shared helpers: random, timers registry, rAF loop with dt. */
 (function (BB) {
   'use strict';
-  BB.BUILD = 'single-20261129-fb';   // must equal <meta name="bb-build"> in index.html; used to spot stale cached copies
+  BB.BUILD = 'single-20261129-acct';   // must equal <meta name="bb-build"> in index.html; used to spot stale cached copies
   const buf = new Uint32Array(1);
   const rand = {
     float() {
@@ -791,17 +840,20 @@ BB.Config = {
 </script>
 <script>
 /* ===== MODULE: js/storage.js ===== */
-/* Local persistence with graceful fallback to memory if localStorage is unavailable. */
+/* Local persistence. PER ACCOUNT: progress / profile / hints live under "blockbon.acc.<Firebase UID>" and are loaded only while that
+ * account is signed in. Device preferences (language, volume, quality) live under "blockbon.device".
+ * The old shared key "blockbon.v1" (guest progress from earlier versions) is never loaded into any account: only its settings are
+ * copied once to the device preferences. Falls back to memory if localStorage is unavailable. */
 (function (BB) {
   'use strict';
-  const KEY = 'blockbon.v1';
+  const LEGACY = 'blockbon.v1', ACC = 'blockbon.acc.', DEV = 'blockbon.device';
   const defaults = () => ({
     v: 1, updatedAt: 0,
     profile: { name: 'Player' },
     settings: { music: 0.5, sfx: 0.8, mute: false, difficulty: 'normal', quality: 'high', lang: 'ru' },
     progress: {
       best: 0, total: 0, trophies: 0, maxLevel: 1, run: null,
-      stats: { games: 0, lines: 0, placed: 0, checksPassed: 0, checksFailed: 0, challengesWon: 0, challengesLost: 0, victories: 0, jumpscares: 0 },
+      stats: { games: 0, lines: 0, placed: 0, checksPassed: 0, checksFailed: 0, challengesWon: 0, challengesLost: 0, victories: 0, losses: 0, jumpscares: 0 },
       achievements: {}
     },
     hints: { count: 3, ts: 0 }
@@ -810,25 +862,41 @@ BB.Config = {
     if (!s || typeof s !== 'object') return;
     for (const k of Object.keys(t)) {
       if (!(k in s)) continue;
-      if (k === 'achievements') { if (s[k] && typeof s[k] === 'object') t[k] = Object.assign({}, s[k]); }   // starts as {} so it has no keys to walk: copy it whole (otherwise achievements were lost on every load)
+      if (k === 'achievements') { if (s[k] && typeof s[k] === 'object') t[k] = Object.assign({}, s[k]); }   // starts as {} so it has no keys to walk: copy it whole
       else if (t[k] && typeof t[k] === 'object' && !Array.isArray(t[k]) && !(k === 'run')) merge(t[k], s[k]);
       else if (k === 'run' || typeof s[k] === typeof t[k] || t[k] === null) t[k] = s[k];
     }
   }
-  let data = defaults(), timer = 0; const listeners = [];
+  const rd = key => { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
+  let data = defaults(), uid = null, device = null, timer = 0; const listeners = [];
+  const fresh = () => { const d = defaults(); if (device) merge(d.settings, device); return d; };
+
   BB.Storage = {
     available: true,
     get data() { return data; },
+    get uid() { return uid; },
     defaults,
+    /* App start: only device preferences are loaded. No account data exists until setUser(). */
     load() {
       try {
         localStorage.setItem('__bb_test', '1'); localStorage.removeItem('__bb_test');
-        const raw = localStorage.getItem(KEY);
-        if (raw) merge(data, JSON.parse(raw));
+        const dv = rd(DEV);
+        if (dv && dv.settings) device = dv.settings;
+        else { const old = rd(LEGACY); if (old && old.settings) { device = old.settings; try { localStorage.setItem(DEV, JSON.stringify({ settings: device })); } catch (e) { /* ignore */ } } }
         this.available = true;
       } catch (e) { this.available = false; }
+      data = fresh(); uid = null;
       return data;
     },
+    /* Switch to an account: ALWAYS start from empty defaults, then merge only this UID's own save. */
+    setUser(u) {
+      clearTimeout(timer); uid = u || null; data = fresh();
+      if (uid) { const s = rd(ACC + uid); if (s) { merge(data, { profile: s.profile, progress: s.progress, hints: s.hints }); data.updatedAt = s.updatedAt || 0; } }
+      return data;
+    },
+    clearUser() { clearTimeout(timer); uid = null; data = fresh(); },
+    exportAccount() { return JSON.parse(JSON.stringify({ v: 1, updatedAt: data.updatedAt, profile: data.profile, progress: data.progress, hints: data.hints })); },
+    adopt(obj) { const d = fresh(); merge(d, { profile: obj.profile, progress: obj.progress, hints: obj.hints }); d.updatedAt = obj.updatedAt || Date.now(); data = d; this.flush(); },
     onSave(fn) { listeners.push(fn); },
     save() {
       data.updatedAt = Date.now();
@@ -837,15 +905,17 @@ BB.Config = {
     },
     flush() {
       clearTimeout(timer);
-      try { localStorage.setItem(KEY, JSON.stringify(data)); this.available = true; }
-      catch (e) { this.available = false; }
+      try {
+        device = data.settings; localStorage.setItem(DEV, JSON.stringify({ settings: data.settings }));
+        if (uid) localStorage.setItem(ACC + uid, JSON.stringify({ v: 1, updatedAt: data.updatedAt, profile: data.profile, progress: data.progress, hints: data.hints }));   // never written without a signed-in account
+        this.available = true;
+      } catch (e) { this.available = false; }
     },
-    replace(obj) { data = defaults(); merge(data, obj); this.flush(); },
-    reset() { const keep = { settings: data.settings, profile: data.profile, hints: data.hints }; data = defaults(); merge(data, keep); this.flush(); }
+    replace(obj) { data = fresh(); merge(data, obj); this.flush(); },
+    reset() { const keep = { profile: data.profile, hints: data.hints }; const s = data.settings; data = fresh(); data.settings = s; merge(data, keep); this.flush(); }
   };
   window.addEventListener('pagehide', () => BB.Storage.flush());
 })(window.BB = window.BB || {});
-
 </script>
 <script>
 /* ===== MODULE: js/i18n.js ===== */
@@ -862,13 +932,13 @@ BB.Config = {
       music: 'Музыка', sfx: 'Эффекты', mute: 'Выключить звук', difficulty: 'Сложность', easy: 'Лёгкая', normal: 'Обычная', hard: 'Сложная',
       quality: 'Качество эффектов', low: 'Низкое', medium: 'Среднее', high: 'Высокое', language: 'Язык', fullscreen: 'Полный экран', toggle: 'Вкл / выкл',
       resetProgress: 'Сбросить прогресс', reset: 'Сбросить', cancel: 'Отмена', resetConfirm: 'Весь прогресс, рекорды и трофеи на этом устройстве будут удалены. Настройки сохранятся.',
-      trophies: 'Трофеи', stats: 'Статистика', achievements: 'Достижения', account: 'Аккаунт', authIn: 'Войти через Google', authLoading: 'Проверка входа…', authId: 'Player ID', authCopy: 'Копировать', authCopied: 'Player ID скопирован', authUnavail: 'Вход недоступен: нет связи с Firebase. Игра работает как гость.', authWait: 'Подождите, вход загружается…', authWebview: 'Google не разрешает вход во встроенных браузерах (Telegram и др.). Откройте игру в Chrome.', authOpenChrome: 'Открыть в Chrome', authDomain: 'Домен сайта не добавлен в Firebase (Authentication → Settings → Authorized domains).', authOff: 'Вход через Google не включён в Firebase (Authentication → Sign-in method).', authNet: 'Нет сети. Попробуйте ещё раз.', authEnv: 'Этот браузер не поддерживает вход. Откройте игру по ссылке https:// в Chrome.', authFail: 'Не удалось войти', authOutDone: 'Вы вышли из аккаунта', authHello: 'Вы вошли', logout: 'Выйти',
+      trophies: 'Трофеи', stats: 'Статистика', achievements: 'Достижения', account: 'Аккаунт', loginRequired: 'Войдите через Google, чтобы играть', loginLoading: 'Проверка входа…', loginWhy: 'Прогресс, трофеи и место в таблице лидеров привязаны к вашему аккаунту Google. Без входа играть нельзя.', retry: 'Повторить', leaderboard: 'ТАБЛИЦА ЛИДЕРОВ', lbWins: 'Больше всего побед', lbTrophies: 'Больше всего трофеев', lbLevel: 'Высший уровень', lbBest: 'Лучшие игроки', lbLoading: 'Загрузка…', lbEmpty: 'Пока в таблице нет игроков.', lbFail: 'Не удалось загрузить таблицу. Проверьте сеть и правила Firestore.', lbWinsS: 'Побед', lbTroS: 'Трофеев', lbLvlS: 'Уровень', lbRatS: 'Рейтинг', lbYou: 'вы', syncFail: 'Не удалось синхронизировать с облаком.', authIn: 'Войти через Google', authLoading: 'Проверка входа…', authId: 'Player ID', authCopy: 'Копировать', authCopied: 'Player ID скопирован', authUnavail: 'Вход недоступен: нет связи с Firebase. Игра работает как гость.', authWait: 'Подождите, вход загружается…', authWebview: 'Google не разрешает вход во встроенных браузерах (Telegram и др.). Откройте игру в Chrome.', authOpenChrome: 'Открыть в Chrome', authDomain: 'Домен сайта не добавлен в Firebase (Authentication → Settings → Authorized domains).', authOff: 'Вход через Google не включён в Firebase (Authentication → Sign-in method).', authNet: 'Нет сети. Попробуйте ещё раз.', authEnv: 'Этот браузер не поддерживает вход. Откройте игру по ссылке https:// в Chrome.', authFail: 'Не удалось войти', authOutDone: 'Вы вышли из аккаунта', authHello: 'Вы вошли', logout: 'Выйти',
       guestNote: 'Гости играют без аккаунта: прогресс хранится только в этом браузере.',
       guest: 'Гость',
       audioOk: 'Звук работает.', audioBlocked: 'Браузер заблокировал звук — коснитесь экрана или нажмите любую кнопку.', audioWait: 'Звук включится после первого касания.',
       storageBad: 'Хранилище браузера недоступно: прогресс не сохранится после закрытия.',
       hintsLeft: 'Подсказки', nextHint: 'Следующая через', noHints: 'Подсказки закончились. Следующая через',
-      st_games: 'Игр сыграно', st_best: 'Лучший счёт', st_total: 'Всего очков', st_lines: 'Линий убрано', st_placed: 'Блоков поставлено', st_level: 'Макс. уровень',
+      st_losses: 'Поражений', st_games: 'Игр сыграно', st_best: 'Лучший счёт', st_total: 'Всего очков', st_lines: 'Линий убрано', st_placed: 'Блоков поставлено', st_level: 'Макс. уровень',
       st_checksPassed: 'Проверок пройдено', st_checksFailed: 'Проверок провалено', st_challengesWon: 'Испытаний пройдено', st_challengesLost: 'Испытаний провалено', st_victories: 'Побед',
       a_firstLine: 'Первая линия', a_firstLine_d: 'Уберите линию',
       a_multi: 'Серия', a_multi_d: 'Уберите 3 линии за один ход',
@@ -901,13 +971,13 @@ BB.Config = {
       music: 'Music', sfx: 'Sound effects', mute: 'Mute all', difficulty: 'Difficulty', easy: 'Easy', normal: 'Normal', hard: 'Hard',
       quality: 'Effects quality', low: 'Low', medium: 'Medium', high: 'High', language: 'Language', fullscreen: 'Fullscreen', toggle: 'Toggle',
       resetProgress: 'Reset progress', reset: 'Reset', cancel: 'Cancel', resetConfirm: 'All progress, records and trophies on this device will be deleted. Settings are kept.',
-      trophies: 'Trophies', stats: 'Statistics', achievements: 'Achievements', account: 'Account', authIn: 'Sign in with Google', authLoading: 'Checking sign-in…', authId: 'Player ID', authCopy: 'Copy', authCopied: 'Player ID copied', authUnavail: 'Sign-in unavailable: cannot reach Firebase. The game works as a guest.', authWait: 'Please wait, sign-in is loading…', authWebview: 'Google does not allow sign-in inside embedded browsers (Telegram etc.). Open the game in Chrome.', authOpenChrome: 'Open in Chrome', authDomain: 'This site domain is not added in Firebase (Authentication → Settings → Authorized domains).', authOff: 'Google sign-in is not enabled in Firebase (Authentication → Sign-in method).', authNet: 'No network. Try again.', authEnv: 'This browser does not support sign-in. Open the game from an https:// link in Chrome.', authFail: 'Sign-in failed', authOutDone: 'You are signed out', authHello: 'Signed in', logout: 'Log out',
+      trophies: 'Trophies', stats: 'Statistics', achievements: 'Achievements', account: 'Account', loginRequired: 'Sign in with Google to play', loginLoading: 'Checking sign-in…', loginWhy: 'Your progress, trophies and leaderboard rank belong to your Google account. You cannot play without signing in.', retry: 'Retry', leaderboard: 'LEADERBOARD', lbWins: 'Most wins', lbTrophies: 'Most trophies', lbLevel: 'Highest level', lbBest: 'Best players', lbLoading: 'Loading…', lbEmpty: 'No players on the board yet.', lbFail: 'Could not load the leaderboard. Check your network and Firestore rules.', lbWinsS: 'Wins', lbTroS: 'Trophies', lbLvlS: 'Level', lbRatS: 'Rating', lbYou: 'you', syncFail: 'Cloud sync failed.', authIn: 'Sign in with Google', authLoading: 'Checking sign-in…', authId: 'Player ID', authCopy: 'Copy', authCopied: 'Player ID copied', authUnavail: 'Sign-in unavailable: cannot reach Firebase. The game works as a guest.', authWait: 'Please wait, sign-in is loading…', authWebview: 'Google does not allow sign-in inside embedded browsers (Telegram etc.). Open the game in Chrome.', authOpenChrome: 'Open in Chrome', authDomain: 'This site domain is not added in Firebase (Authentication → Settings → Authorized domains).', authOff: 'Google sign-in is not enabled in Firebase (Authentication → Sign-in method).', authNet: 'No network. Try again.', authEnv: 'This browser does not support sign-in. Open the game from an https:// link in Chrome.', authFail: 'Sign-in failed', authOutDone: 'You are signed out', authHello: 'Signed in', logout: 'Log out',
       guestNote: 'Guests play without an account: progress is stored in this browser only.',
       guest: 'Guest',
       audioOk: 'Audio is working.', audioBlocked: 'The browser blocked audio — tap the screen or press any button.', audioWait: 'Audio starts after your first tap.',
       storageBad: 'Browser storage is unavailable: progress will not survive closing the page.',
       hintsLeft: 'Hints', nextHint: 'Next in', noHints: 'No hints left. Next one in',
-      st_games: 'Games played', st_best: 'Best score', st_total: 'Total points', st_lines: 'Lines cleared', st_placed: 'Blocks placed', st_level: 'Max level',
+      st_losses: 'Losses', st_games: 'Games played', st_best: 'Best score', st_total: 'Total points', st_lines: 'Lines cleared', st_placed: 'Blocks placed', st_level: 'Max level',
       st_checksPassed: 'Checks passed', st_checksFailed: 'Checks failed', st_challengesWon: 'Challenges won', st_challengesLost: 'Challenges lost', st_victories: 'Victories',
       a_firstLine: 'First line', a_firstLine_d: 'Clear a line',
       a_multi: 'Combo', a_multi_d: 'Clear 3 lines in one move',
@@ -1122,7 +1192,7 @@ BB.Config = {
       BB.$('#set-reset').addEventListener('click', () => BB.UI.overlay('ov-confirm', true));
       BB.$('#cf-no').addEventListener('click', () => BB.UI.overlay('ov-confirm', false));
       BB.$('#cf-yes').addEventListener('click', () => {
-        BB.UI.overlay('ov-confirm', false); S.reset(); BB.Profile.refresh(); BB.Cloud.afterReset(); BB.UI.toast(BB.t('saved'));
+        BB.UI.overlay('ov-confirm', false); S.reset(); BB.Profile.refresh(); BB.Cloud.afterReset(); if (BB.Auth.afterReset) BB.Auth.afterReset(); BB.UI.toast(BB.t('saved'));
       });
     }
   };
@@ -1305,7 +1375,7 @@ BB.Config = {
   'use strict';
   const S = BB.Storage;
   const ACH = ['firstLine', 'multi', 'lvl5', 'win', 'still', 'survive'];
-  const STAT_ROWS = ['games', 'best', 'total', 'lines', 'placed', 'level', 'checksPassed', 'checksFailed', 'challengesWon', 'challengesLost', 'victories'];
+  const STAT_ROWS = ['games', 'best', 'total', 'lines', 'placed', 'level', 'checksPassed', 'checksFailed', 'challengesWon', 'challengesLost', 'victories', 'losses'];
   const DEF_AVATAR = 'images/avatar-default.png';
 
   const P = BB.Profile = {
@@ -1323,16 +1393,17 @@ BB.Config = {
       BB.$('#lobby-avatar').src = this.avatar(); BB.$('#p-avatar').src = this.avatar();
       const inp = BB.$('#p-name'); if (document.activeElement !== inp) inp.value = this.name();
       BB.$('#p-trophies').textContent = p.trophies;
-      const vals = { games: p.stats.games, best: p.best, total: p.total, lines: p.stats.lines, placed: p.stats.placed, level: p.maxLevel, checksPassed: p.stats.checksPassed, checksFailed: p.stats.checksFailed, challengesWon: p.stats.challengesWon, challengesLost: p.stats.challengesLost, victories: p.stats.victories };
+      const vals = { games: p.stats.games, best: p.best, total: p.total, lines: p.stats.lines, placed: p.stats.placed, level: p.maxLevel, checksPassed: p.stats.checksPassed, checksFailed: p.stats.checksFailed, challengesWon: p.stats.challengesWon, challengesLost: p.stats.challengesLost, victories: p.stats.victories, losses: p.stats.losses };
       BB.$('#p-stats').innerHTML = STAT_ROWS.map(k => '<div><dt>' + BB.t('st_' + k) + '</dt><dd>' + vals[k] + '</dd></div>').join('');
       BB.$('#p-ach').innerHTML = ACH.map(id => '<li class="' + (p.achievements[id] ? 'got' : '') + '"><b>' + BB.t('a_' + id) + '</b><small>' + BB.t('a_' + id + '_d') + '</small></li>').join('');
     },
     unlock(id) {
+      if (!(BB.Auth && BB.Auth.authed)) return;   // no achievements / trophies without a signed-in account
       const a = S.data.progress.achievements; if (a[id]) return;
       a[id] = Date.now(); S.data.progress.trophies += 2; S.save();
       BB.UI.toast(BB.t('achUnlocked') + ': ' + BB.t('a_' + id)); this.refresh();
     },
-    count(k) { const st = S.data.progress.stats; st[k]++; S.save(); return st[k]; }
+    count(k) { if (!(BB.Auth && BB.Auth.authed)) return 0; const st = S.data.progress.stats; st[k]++; S.save(); return st[k]; }
   };
   function clean(v) { return v.replace(/[^\p{L}\p{N}_]/gu, '').slice(0, 16); }
 })(window.BB = window.BB || {});
@@ -1564,6 +1635,7 @@ BB.Config = {
 
     /* ---------- lifecycle ---------- */
     enter() {
+      if (!(BB.Auth && BB.Auth.authed)) { BB.UI.show('login'); return; }   // GATE: gameplay needs a signed-in account
       BB.UI.show('game');
       this.active = true; this.paused = false; this.over = false; this.busy = false; this.bannerUp = false;
       this.loadRun(); this.layout(); this.render();
@@ -1815,7 +1887,7 @@ BB.Config = {
       BB.Timers.set(() => e.remove(), 1100, 'game');
     },
     gameOver() {
-      this.over = true; const P = S.data.progress; P.run = null; S.save();
+      this.over = true; const P = S.data.progress; P.run = null; P.stats.losses++; S.save();
       BB.Virus.onEnd('GAME_OVER'); BB.Audio.play('failure');
       BB.$('#go-score').textContent = this.score; BB.$('#go-best').textContent = P.best;
       BB.Profile.refresh(); BB.UI.overlay('ov-over', true);
@@ -2518,27 +2590,38 @@ BB.Config = {
 
 </script>
 <script>
-/* ===== MODULE: auth (Firebase Authentication UI layer) =====
- * Pure UI/state. The Firebase SDK itself lives in the <script type="module"> at the end of the file and plugs in via BB.Auth.attach().
- * If Firebase cannot load (offline, blocked) the game keeps working as a guest and says so. No passwords or tokens are handled here. */
+/* ===== MODULE: auth (Firebase Authentication + per-account sync + login gate) =====
+ * UI/state layer. The Firebase SDK itself lives in the module script at the end of the file and plugs in via BB.Auth.attach().
+ * RULES OF THIS MODULE
+ *  - Nothing is playable until Firebase reports a signed-in Google account (BB.Auth.authed). Logging out returns to the login screen.
+ *  - All game data is stored per Firebase UID (see Storage). The display name is never used as an identifier.
+ *  - Private progress  -> Firestore users/{uid}   (only that account can read/write it)
+ *  - Public ranking row -> Firestore players/{uid} (readable by signed-in players; writes are bounded by firestore.rules)
+ *  - If Firebase cannot be reached the game stays locked and says so (no guest progression). */
 (function (BB) {
   'use strict';
   const DEF = 'images/avatar-default.png';
   let impl = null, state = 'loading', user = null, err = '', busy = false;
+  let synced = false, pub = null, lastWrite = 0, pushing = false, pushT = 0, saveT = 0, startT = 0, syncMsg = '';
   const ua = navigator.userAgent || '';
   const embedded = /Telegram|; wv\)|FBAN|FBAV|Instagram|Line\/|MiuiBrowser.*wv/i.test(ua);
   const $$ = s => document.querySelectorAll(s);
   const t = k => BB.t(k);
   const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const idCache = {};
+  const KEYS = ['wins', 'losses', 'trophies', 'level', 'best'];
+  const CAP = { wins: 3, losses: 3, trophies: 12, level: 2, best: 20000 };      // must match firestore.rules (per write)
+  const MIN_GAP = 10000;                                                          // rules: >8 s between writes
 
-  /* Player ID: deterministic from the Firebase uid (which is unique per Google account), so the same player always gets the same ID on every device. */
+  /* Player ID: deterministic from the Firebase UID (unique per Google account) → identical on every device, cannot be chosen by the player. */
   async function playerId(uid) {
+    if (idCache[uid]) return idCache[uid];
     let b;
     try { b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('blockbon:' + uid))); }
     catch (e) { b = new Uint8Array(5); let a = 0x811c9dc5; for (let i = 0; i < 5; i++) { for (let k = 0; k < uid.length; k++) { a ^= uid.charCodeAt(k) + i; a = Math.imul(a, 16777619) >>> 0; } b[i] = a & 255; } }
     let bits = 0, v = 0, o = '';
     for (let i = 0; i < b.length && o.length < 8; i++) { v = (v << 8) | b[i]; bits += 8; while (bits >= 5 && o.length < 8) { o += A32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; }
-    return 'BB-' + o.slice(0, 4) + '-' + o.slice(4, 8);
+    return (idCache[uid] = 'BB-' + o.slice(0, 4) + '-' + o.slice(4, 8));
   }
   function describe(e) {
     const c = (e && e.code) || '';
@@ -2550,21 +2633,101 @@ BB.Config = {
     return t('authFail') + (c ? ' (' + c + ')' : '');
   }
   const fb = (el, on) => { if (el) el.hidden = !on; };
+  const cloud = () => (state === 'in' && impl && impl.cloud) || null;
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  /* ---- merge of the local copy and the cloud copy OF THE SAME ACCOUNT: lifetime numbers never go down, achievements are united,
+   *      the most recently changed copy wins for profile / hints / unfinished run ---- */
+  function mergeAcc(a, b) {
+    const out = clone((a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b), pa = a.progress || {}, pb = b.progress || {}, po = out.progress = out.progress || {};
+    ['best', 'total', 'trophies', 'maxLevel'].forEach(k => { po[k] = Math.max(+pa[k] || 0, +pb[k] || 0); });
+    po.stats = po.stats || {}; const sa = pa.stats || {}, sb = pb.stats || {};
+    new Set(Object.keys(sa).concat(Object.keys(sb))).forEach(k => { po.stats[k] = Math.max(+sa[k] || 0, +sb[k] || 0); });
+    po.achievements = Object.assign({}, pb.achievements || {}, pa.achievements || {});
+    out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+    return out;
+  }
+  function target() {
+    const p = BB.Storage.data.progress, n = v => Math.max(0, Math.floor(+v || 0));
+    return { wins: n(p.stats.victories), losses: n(p.stats.losses), trophies: n(p.trophies), level: Math.min(10, Math.max(1, n(p.maxLevel))), best: Math.min(200000, n(p.best)) };
+  }
+  const rating = o => o.wins * 100 + o.trophies * 10 + o.level * 500;     // must match firestore.rules
+  const cleanName = s => (String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40)) || 'Player';
+  const okPhoto = s => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/.{0,250}$/.test(s || '');
+
+  /* ---- cloud sync (only for the signed-in UID) ---- */
+  const Sync = {
+    async start() {
+      const c = cloud(); if (!c || !user) return; const uid = user.uid; clearTimeout(startT);
+      try {
+        const doc = await c.loadSave(uid); if (!user || user.uid !== uid) return;
+        if (doc && doc.save) {
+          let remote = null; try { remote = JSON.parse(doc.save); } catch (e) { /* corrupt cloud copy: ignored */ }
+          if (remote && remote.progress && !BB.Game.active) { BB.Storage.adopt(mergeAcc(BB.Storage.exportAccount(), remote)); A.refreshUi(); }
+        }
+        BB.Storage.flush(); await c.saveSave(uid, JSON.stringify(BB.Storage.exportAccount()));
+        synced = true; syncMsg = ''; this.schedulePublic(0);
+      } catch (e) { synced = false; syncMsg = t('syncFail'); startT = setTimeout(() => Sync.start(), 20000); }
+      A.render();
+    },
+    async saveNow() {
+      const c = cloud(); if (!c || !user || !synced) return;
+      try { BB.Storage.flush(); await c.saveSave(user.uid, JSON.stringify(BB.Storage.exportAccount())); syncMsg = ''; } catch (e) { syncMsg = t('syncFail'); }
+    },
+    schedulePublic(ms) { clearTimeout(pushT); pushT = setTimeout(() => Sync.pushPublic(), Math.max(0, ms)); },
+    /* Ranking row: moves toward the local numbers in small steps (the same steps firestore.rules allows), never decreases. */
+    async pushPublic(force) {
+      const c = cloud(); if (!c || !user || !synced || pushing) return; pushing = true; const uid = user.uid;
+      try {
+        if (pub === null) pub = await c.getPublic(uid);
+        const wait = lastWrite + MIN_GAP - Date.now();
+        if (wait > 0 && !force) { pushing = false; this.schedulePublic(wait + 300); return; }
+        const tg = target(), base = pub || { wins: 0, losses: 0, trophies: 0, level: 1, best: 0 }, next = {};
+        KEYS.forEach(k => { next[k] = Math.max(base[k], Math.min(tg[k], base[k] + CAP[k])); });
+        next.rating = rating(next); next.name = cleanName(user.name); next.photo = okPhoto(user.photo) ? user.photo : '';
+        const changed = !pub || ['wins', 'losses', 'trophies', 'level', 'best', 'name', 'photo'].some(k => pub[k] !== next[k]);
+        if (changed) { await c.setPublic(uid, next); lastWrite = Date.now(); pub = next; }
+        if (KEYS.some(k => next[k] < tg[k])) this.schedulePublic(MIN_GAP + 500);
+      } catch (e) { pub = null; if (user && user.uid === uid) this.schedulePublic(20000); }
+      pushing = false;
+    },
+    async flush() {
+      if (!A.authed || !synced) return;
+      await Promise.race([Promise.all([this.saveNow(), this.pushPublic(true)]), new Promise(r => setTimeout(r, 4000))]);
+    },
+    reset() { synced = false; pub = null; lastWrite = 0; pushing = false; clearTimeout(pushT); clearTimeout(saveT); clearTimeout(startT); syncMsg = ''; }
+  };
 
   const A = BB.Auth = {
-    get user() { return user; }, get state() { return state; }, embedded,
+    get user() { return user; }, get state() { return state; }, embedded, Sync,
+    get authed() { return state === 'in' && !!user && BB.Storage.uid === user.uid; },
     photo() { return user && user.photo || ''; },
+    cloud, playerIdFor: playerId, mergeAcc,
     attach(i) { impl = i; this.render(); },
+
+    refreshUi() {
+      try { BB.setLang(BB.Storage.data.settings.lang); BB.Settings.apply(); BB.Profile.refresh(); } catch (e) { /* UI not ready yet */ }
+    },
     _onUser(u) {
-      if (!u) { user = null; state = 'out'; this.render(); return; }
-      user = { uid: u.uid, name: u.name || u.email || 'Player', email: u.email || '', photo: u.photo || '', playerId: '' }; state = 'in'; err = ''; this.render();
+      if (!u) {                                                                // signed out (or never signed in): lock everything
+        const wasIn = !!user; user = null; state = 'out'; err = err; Sync.reset();
+        if (wasIn && BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } }
+        BB.Storage.clearUser(); this.refreshUi(); BB.UI.show('login'); this.render(); return;
+      }
+      if (user && user.uid === u.uid) { user.name = u.name || user.name; user.photo = u.photo || user.photo; this.render(); return; }   // token refresh
+      Sync.reset(); user = { uid: u.uid, name: u.name || u.email || 'Player', email: u.email || '', photo: u.photo || '', playerId: '' };
+      state = 'in'; err = '';
+      BB.Storage.setUser(u.uid);                                               // THIS account's own data only; everything else is dropped from memory
+      this.refreshUi(); BB.UI.show('lobby'); this.render();
       playerId(u.uid).then(id => { if (user && user.uid === u.uid) { user.playerId = id; this.render(); } });
+      Sync.start();
     },
     _fail(e) { err = describe(e); this.render(); },
-    _unavailable() { impl = null; state = 'unavailable'; this.render(); },
+    _unavailable() { impl = null; state = 'unavailable'; BB.Storage.clearUser(); BB.UI.show('login'); this.render(); },
 
     init() {
       $$('.js-google').forEach(b => b.addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signIn(); }));
+      BB.$('#btn-retry').addEventListener('click', () => location.reload());
       BB.$('#btn-signout').addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signOut(); });
       BB.$('#btn-copy-id').addEventListener('click', () => {
         if (!user || !user.playerId) return;
@@ -2572,6 +2735,11 @@ BB.Config = {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(user.playerId).then(done, () => { /* clipboard blocked */ }); else done();
       });
       ['lobby-avatar', 'p-avatar', 'a-pic'].forEach(id => { const im = BB.$('#' + id); if (im) im.addEventListener('error', () => { if (im.getAttribute('src') !== DEF) im.src = DEF; }); });
+      BB.Storage.onSave(() => {                                                // every change of the signed-in account is queued for the cloud
+        if (!A.authed) return;
+        if (!synced) { return; }
+        clearTimeout(saveT); saveT = setTimeout(() => Sync.saveNow(), 5000); Sync.schedulePublic(MIN_GAP);
+      });
       this.render();
     },
     async signIn() {
@@ -2583,31 +2751,82 @@ BB.Config = {
     },
     async signOut() {
       if (!impl) return;
+      try { await Sync.flush(); } catch (e) { /* best effort: local copy is already saved */ }
       try { await impl.signOut(); BB.UI.toast(t('authOutDone')); } catch (e) { err = t('authFail'); }
       this.render();
     },
+    async afterReset() { if (!A.authed) return; BB.Storage.flush(); await Sync.saveNow(); },
 
     render() {
       const inn = state === 'in';
-      $$('.js-google').forEach(b => { b.disabled = busy || state === 'loading'; });
+      $$('.js-google').forEach(b => { b.disabled = busy || state === 'loading' || state === 'unavailable'; });
       $$('.js-google-label').forEach(s => { s.textContent = state === 'loading' ? t('authLoading') : t('authIn'); });
-      fb(BB.$('#auth-guest'), !inn); fb(BB.$('#btn-google'), !inn); fb(BB.$('#auth-out'), !inn); fb(BB.$('#auth-in'), inn);
+      fb(BB.$('#btn-retry'), state === 'unavailable'); fb(BB.$('#auth-in'), inn);
+      const lm = BB.$('#login-msg'); if (lm) lm.textContent = state === 'loading' ? t('loginLoading') : state === 'unavailable' ? t('authUnavail') : t('loginRequired');
       const hint = BB.$('#auth-hint'), note = BB.$('#auth-note');
-      const msg = err || (state === 'unavailable' ? t('authUnavail') : '');
-      if (hint) { hint.innerHTML = ''; const show = !inn && (msg || embedded); hint.hidden = !show; if (show) { hint.append(document.createTextNode(msg || t('authWebview'))); if (!msg && embedded) { const a = document.createElement('a'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; a.textContent = ' ' + t('authOpenChrome'); hint.append(a); } } }
-      if (note) note.textContent = inn ? '' : (msg || (embedded ? t('authWebview') : ''));
+      const msg = err;
+      if (hint) { hint.innerHTML = ''; const show = !inn && (msg || (embedded && state !== 'unavailable')); hint.hidden = !show; if (show) { hint.append(document.createTextNode(msg || t('authWebview'))); if (!msg && embedded) { const a = document.createElement('a'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; a.textContent = ' ' + t('authOpenChrome'); hint.append(a); } } }
+      if (note) note.textContent = inn ? syncMsg : '';
       if (inn) { BB.$('#a-name').textContent = user.name; BB.$('#a-mail').textContent = user.email; BB.$('#a-id').textContent = user.playerId || '…'; const p = BB.$('#a-pic'); const s = user.photo || DEF; if (p.getAttribute('src') !== s) p.src = s; }
       try { BB.Profile.refresh(); } catch (e) { /* profile not ready yet */ }
     }
   };
 })(window.BB = window.BB || {});
+
 </script>
+<script>
+/* ===== MODULE: leaderboard ===== Real players from Firestore players/{uid}; four rankings; Player ID is computed from the document id (the UID). */
+(function (BB) {
+  'use strict';
+  let tab = 'wins', seq = 0;
+  const KEYS = ['wins', 'trophies', 'level', 'rating'];
+  const L = BB.Leaderboard = {
+    init() {
+      BB.$('#lb-tabs').addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('button[data-k]'); if (!b) return;
+        try { BB.Audio.play('click'); } catch (x) { /* ignore */ }
+        tab = b.dataset.k; BB.$('#lb-tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); this.load();
+      });
+      BB.$('#lb-refresh').addEventListener('click', () => { try { BB.Audio.play('click'); } catch (x) { /* ignore */ } this.load(); });
+    },
+    open() { this.load(); },
+    async load() {
+      const my = ++seq, list = BB.$('#lb-list'), st = BB.$('#lb-status');
+      list.textContent = ''; st.textContent = BB.t('lbLoading');
+      const c = BB.Auth.cloud(); if (!c || !BB.Auth.authed) { st.textContent = BB.t('lbFail'); return; }
+      try {
+        const rows = await c.top(tab, 50); if (my !== seq) return;
+        if (!rows.length) { st.textContent = BB.t('lbEmpty'); return; }
+        const ids = await Promise.all(rows.map(r => BB.Auth.playerIdFor(r.uid))); if (my !== seq) return;
+        st.textContent = '';
+        const me = BB.Auth.user && BB.Auth.user.uid;
+        rows.forEach((r, i) => {
+          const li = document.createElement('li'); li.className = 'lb-row' + (r.uid === me ? ' me' : '');
+          const rank = document.createElement('span'); rank.className = 'lb-rank'; rank.textContent = i + 1;
+          const img = document.createElement('img'); img.className = 'avatar'; img.alt = ''; img.referrerPolicy = 'no-referrer'; img.draggable = false;
+          img.src = r.photo || 'images/avatar-default.png'; img.addEventListener('error', () => { img.src = 'images/avatar-default.png'; });
+          const who = document.createElement('div'); who.className = 'lb-who';
+          const nm = document.createElement('b'); nm.textContent = (r.name || 'Player') + (r.uid === me ? ' (' + BB.t('lbYou') + ')' : '');
+          const pid = document.createElement('small'); pid.textContent = ids[i];
+          const stats = document.createElement('div'); stats.className = 'lb-stats';
+          [['lbWinsS', r.wins, 'wins'], ['lbTroS', r.trophies, 'trophies'], ['lbLvlS', r.level, 'level']].forEach(([lab, val, key]) => {
+            const s = document.createElement('span'); s.textContent = BB.t(lab) + ' ' + (val | 0); if (key === tab) s.className = 'hot'; stats.appendChild(s);
+          });
+          if (tab === 'rating') { const s = document.createElement('span'); s.className = 'hot'; s.textContent = BB.t('lbRatS') + ' ' + (r.rating | 0); stats.appendChild(s); }
+          who.append(nm, pid, stats); li.append(rank, img, who); list.appendChild(li);
+        });
+      } catch (e) { if (my === seq) st.textContent = BB.t('lbFail'); }
+    }
+  };
+})(window.BB = window.BB || {});
+</script>
+
 <script>
 /* ===== MODULE: js/main.js ===== */
 /* Boot, screen/overlay management, platform protection, debug helpers. */
 (function (BB) {
   'use strict';
-  let current = 'lobby', settingsFrom = 'lobby', toastT = 0;
+  let current = 'login', settingsFrom = 'lobby', toastT = 0;
   BB.bootErrors = BB.bootErrors || [];
 
   /* Run one start-up step. A failing module is recorded (and shown by the on-screen diagnostic) but can never stop the
@@ -2623,11 +2842,13 @@ BB.Config = {
 
   BB.UI = {
     show(name) {
+      if (name !== 'login' && !(BB.Auth && BB.Auth.authed)) name = 'login';   // GATE: no screen except the login screen without a signed-in account
       current = name;
       document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
       step('open ' + name, () => {
         if (name === 'settings') BB.Settings.refreshStatus();
         if (name === 'profile') { BB.Profile.refresh(); BB.Cloud.render(); }
+        if (name === 'leaderboard') BB.Leaderboard.open();
         if (name === 'game') requestAnimationFrame(() => step('game layout', () => BB.Game.layout()));
       });
     },
@@ -2647,6 +2868,7 @@ BB.Config = {
     on('#btn-play', () => BB.Game.enter());
     on('#btn-settings', () => { settingsFrom = 'lobby'; BB.UI.show('settings'); });
     on('#btn-profile', () => BB.UI.show('profile'));
+    on('#btn-leaderboard', () => BB.UI.show('leaderboard'));
     on('#pa-settings', () => { settingsFrom = 'game'; BB.UI.overlay('ov-pause', false); BB.UI.show('settings'); });
     on('[data-action="back"]', () => {
       if (current === 'settings' && settingsFrom === 'game') { BB.UI.show('game'); BB.UI.overlay('ov-pause', true); }
@@ -2663,6 +2885,7 @@ BB.Config = {
     step('profile', () => BB.Profile.init());
     step('cloud', () => BB.Cloud.init());
     step('auth', () => BB.Auth.init());
+    step('leaderboard', () => BB.Leaderboard.init());
     step('game', () => BB.Game.init());
     step('background', () => BB.Background.init());
     step('apply settings', () => { BB.Settings.apply(); BB.Profile.refresh(); });
@@ -2737,12 +2960,14 @@ const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const BB = window.BB;
 try {
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-  const [appMod, authMod] = await Promise.race([Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]), timeout]);
+  const [appMod, authMod, fsMod] = await Promise.race([Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]), timeout]);
   const { initializeApp } = appMod;
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = authMod;
+  const { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, orderBy, limit, getDocs } = fsMod;
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);                       // default persistence = IndexedDB/localStorage → the session is restored when the player returns
   auth.languageCode = (BB && BB.lang) || 'ru';
+  const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   BB.Auth.attach({
@@ -2753,7 +2978,15 @@ try {
         throw e;
       }
     },
-    signOut() { return signOut(auth); }
+    signOut() { return signOut(auth); },
+    /* Firestore access. Every call is checked again on Google's servers by firestore.rules. */
+    cloud: {
+      async loadSave(uid) { const s = await getDoc(doc(db, 'users', uid)); return s.exists() ? s.data() : null; },
+      saveSave(uid, json) { return setDoc(doc(db, 'users', uid), { save: json, updatedAt: serverTimestamp() }); },
+      async getPublic(uid) { const s = await getDoc(doc(db, 'players', uid)); return s.exists() ? s.data() : null; },
+      setPublic(uid, d) { return setDoc(doc(db, 'players', uid), Object.assign({}, d, { updatedAt: serverTimestamp() })); },
+      async top(field, n) { const r = await getDocs(query(collection(db, 'players'), orderBy(field, 'desc'), limit(n))); return r.docs.map(d => Object.assign({ uid: d.id }, d.data())); }
+    }
   });
   onAuthStateChanged(auth, u => BB.Auth._onUser(u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null), e => BB.Auth._fail(e));
   getRedirectResult(auth).catch(e => BB.Auth._fail(e));
@@ -2762,5 +2995,6 @@ try {
   if (BB && BB.Auth) BB.Auth._unavailable(e);
 }
 </script>
+
 </body>
 </html>

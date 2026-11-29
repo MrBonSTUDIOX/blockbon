@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Block Bon — Firestore Security Rules.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+//   users/{uid}    PRIVATE save (progress JSON). Only that signed-in account can read / write / delete it.
+//   players/{uid}  PUBLIC ranking row. Any signed-in player can read; ONLY the owner can write, and only in small, validated steps.
+//   everything else: denied.
+//
+// IMPORTANT LIMIT: the numbers come from the player's own browser. These rules make cheating slow and bounded (no jumps, no decreases,
+// no writing other people's rows, no more than one write per 8 s, level <= 10, rating must match) — they cannot PROVE a game was really played.
+// Full protection needs Cloud Functions (Blaze plan) — see FIREBASE_SETUP.txt.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // one step of a counter: never down, never more than `cap` per write
+    function step(oldV, newV, cap) { return newV >= oldV && newV - oldV <= cap; }
+
+    function validRow(d) {
+      return d.keys().hasOnly(['name', 'photo', 'wins', 'losses', 'trophies', 'level', 'best', 'rating', 'updatedAt'])
+        && d.keys().hasAll(['name', 'photo', 'wins', 'losses', 'trophies', 'level', 'best', 'rating', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.photo is string && d.photo.size() <= 300
+        && (d.photo == '' || d.photo.matches('https://[a-z0-9-]+\\.googleusercontent\\.com/.*'))
+        && d.wins is int && d.losses is int && d.trophies is int && d.level is int && d.best is int && d.rating is int
+        && d.wins >= 0 && d.losses >= 0 && d.trophies >= 0 && d.best >= 0 && d.best <= 200000
+        && d.level >= 1 && d.level <= 10
+        && d.rating == d.wins * 100 + d.trophies * 10 + d.level * 500
+        && d.updatedAt == request.time;
+    }
+
+    // ---------- PRIVATE: full save of one account ----------
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['save', 'updatedAt'])
+        && request.resource.data.save is string
+        && request.resource.data.save.size() < 100000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // ---------- PUBLIC: leaderboard row of one account ----------
+    match /players/{uid} {
+      allow read: if signedIn();
+
+      // first row of a new account: starts from zero and may only take the first small step
+      allow create: if isOwner(uid) && validRow(request.resource.data)
+        && step(0, request.resource.data.wins, 3)
+        && step(0, request.resource.data.losses, 3)
+        && step(0, request.resource.data.trophies, 12)
+        && step(1, request.resource.data.level, 2)
+        && step(0, request.resource.data.best, 20000);
+
+      allow update: if isOwner(uid) && validRow(request.resource.data)
+        && request.time > resource.data.updatedAt + duration.value(8, 's')
+        && step(resource.data.wins, request.resource.data.wins, 3)
+        && step(resource.data.losses, request.resource.data.losses, 3)
+        && step(resource.data.trophies, request.resource.data.trophies, 12)
+        && step(resource.data.level, request.resource.data.level, 2)
+        && step(resource.data.best, request.resource.data.best, 20000);
+
+      allow delete: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
