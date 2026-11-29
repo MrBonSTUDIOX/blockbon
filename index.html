@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="bb-build" content="single-20261129">
+<meta name="bb-build" content="single-20261129-fb">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050a1c">
 <meta name="color-scheme" content="dark">
@@ -382,12 +382,45 @@ body.mc-shake #app{animation:shake .24s linear}
 }
 @media (hover:none){.btn:hover{box-shadow:0 0 16px rgba(47,123,255,.22),inset 0 0 12px rgba(47,123,255,.14);filter:none}}
 
-/* ---- homepage logo (images/blockbon-logo.png) ---- */
-.title.has-logo{margin:0 0 34px;font-size:0;line-height:0;letter-spacing:0;animation:none;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:none;filter:none;width:min(88vw,560px)}
-.title .logo-plate{display:block;background:#fff;border-radius:18px;padding:clamp(8px,2.4vw,16px);box-shadow:0 0 0 2px var(--line),0 0 34px rgba(47,123,255,.45)}
-.title .logo-plate img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
-@media (max-height:480px){.title.has-logo{width:min(52vh,420px);margin-bottom:12px}}
+/* ---- homepage logo + lobby look (reference screenshot): logo straight on the background over a blue glow,
+ *      dark-red buttons with a periodic scan-line glitch, MrBon virus head peeking in from the bottom ---- */
+.title.has-logo{margin:0 0 34px;font-size:0;line-height:0;letter-spacing:0;animation:none;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:none;filter:none;width:min(94vw,600px)}
+.title .logo-plate{display:block;position:relative;isolation:isolate;padding:0;background:none;border-radius:0;box-shadow:none}
+.title .logo-plate::before{content:"";position:absolute;left:-14%;right:-14%;top:-42%;bottom:-42%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(40,110,255,.85) 0%,rgba(28,78,196,.55) 34%,rgba(10,30,100,.18) 58%,transparent 72%);filter:blur(8px)}
+.title .logo-plate img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 0 10px rgba(0,0,0,.45))}
+@media (max-height:480px){.title.has-logo{width:min(46vh,380px);margin-bottom:10px}}
+#screen-lobby{overflow:hidden}
+#screen-lobby .lobby-top,#screen-lobby .lobby-center,#screen-lobby .lobby-bottom{position:relative;z-index:2}
+#screen-lobby .btn{background:linear-gradient(#7d1014,#470708);border-color:#c8202e;box-shadow:0 0 18px rgba(255,31,45,.28),inset 0 0 14px rgba(255,31,45,.16);position:relative;overflow:hidden;animation:lobbyJit 7s infinite}
+#screen-lobby .btn-primary{background:linear-gradient(#a8161b,#5e0809);border-color:#ff4a56}
+#screen-lobby .btn:hover{box-shadow:0 0 28px rgba(255,31,45,.55),inset 0 0 16px rgba(255,31,45,.28)}
+#screen-lobby .btn-primary::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 3px,rgba(120,160,255,.35) 3px 5px);animation:lobbyScan 7s infinite}
+#screen-lobby #btn-settings{animation-delay:.35s}
+@keyframes lobbyScan{0%,86%,100%{opacity:0;transform:none}88%{opacity:1;transform:translateX(-4px)}91%{opacity:.45;transform:translateX(4px)}94%{opacity:1;transform:none}97%{opacity:0}}
+@keyframes lobbyJit{0%,87%,100%{transform:none}88%{transform:translateX(-4px) skewX(-5deg)}90%{transform:translateX(5px)}92%{transform:none}}
+.lobby-head{position:absolute;left:50%;bottom:-11vw;width:min(46vw,250px);transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 0 16px rgba(255,0,0,.55));opacity:.92;animation:lobbyHead 8s ease-in-out infinite}
+@keyframes lobbyHead{0%,100%{transform:translate(-50%,0)}45%{transform:translate(-50%,-2.5vw)}86%{transform:translate(-50%,-2.5vw) skewX(0)}88%{transform:translate(-47%,-2.5vw) skewX(-6deg);filter:drop-shadow(-5px 0 0 #0ff) drop-shadow(5px 0 0 #f0f)}91%{transform:translate(-53%,-2.5vw) skewX(5deg)}94%{transform:translate(-50%,-2.5vw)}}
+.q-low .lobby-head,.q-low #screen-lobby .btn,.q-low #screen-lobby .btn::before{animation:none}
+@media (prefers-reduced-motion:reduce){.lobby-head,#screen-lobby .btn,#screen-lobby .btn::before{animation:none}}
+@media (max-height:480px){.lobby-head{display:none}}
 
+/* ---- Google sign-in (Firebase Authentication) ---- */
+.btn-google{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:min(78vw,320px);padding:13px 22px;border-radius:14px;border:1px solid #dadce0;background:#fff;color:#3c4043;
+  font:600 16px/1 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.4);animation:none!important}
+.btn-google svg{width:22px;height:22px;flex:none}
+.btn-google:hover{background:#f4f6f8}.btn-google:active{transform:scale(.97)}
+.btn-google[disabled]{opacity:.65;cursor:default}
+.auth-hint{margin:0;max-width:min(86vw,340px);font-size:12.5px;line-height:1.4;color:#ffb3b9;text-align:center}
+.auth-hint a{color:#ffd9dc}
+#auth-box{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(16,38,92,.4);border:1px solid rgba(47,123,255,.25)}
+#auth-in[hidden],#auth-out[hidden]{display:none}
+#auth-in{display:flex;flex-direction:column;gap:10px}
+#auth-in #btn-signout{align-self:flex-start}
+#auth-box .a-id{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#auth-box .a-id code{font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#9fd0ff;background:rgba(0,0,0,.3);padding:7px 10px;border-radius:8px}
+#auth-box .a-id small{color:var(--muted)}
 </style>
 </head>
 <body class="q-high">
@@ -400,7 +433,7 @@ body.mc-shake #app{animation:shake .24s linear}
   <section id="screen-lobby" class="screen active">
     <header class="lobby-top">
       <button id="btn-profile" class="chip" type="button">
-        <img id="lobby-avatar" class="avatar" src="images/avatar-default.png" alt="" draggable="false">
+        <img id="lobby-avatar" class="avatar" referrerpolicy="no-referrer" src="images/avatar-default.png" alt="" draggable="false">
         <span class="chip-text">
           <b id="lobby-name">@Player</b>
           <small><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span id="lobby-trophies">0</span></small>
@@ -413,9 +446,12 @@ body.mc-shake #app{animation:shake .24s linear}
       <div class="lobby-buttons">
         <button id="btn-play" class="btn btn-primary btn-xl" type="button" data-i18n="play">ИГРАТЬ</button>
         <button id="btn-settings" class="btn btn-xl" type="button" data-i18n="settings">НАСТРОЙКИ</button>
+        <button id="btn-google" class="btn-google js-google" type="button" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
+        <p id="auth-hint" class="auth-hint" hidden></p>
       </div>
     </div>
 
+    <img class="lobby-head" src="images/mrbon-virus-head.png" alt="" draggable="false">
     <footer class="lobby-bottom">
       <div class="brand"><img src="images/studio-logo.png" alt="" draggable="false"><span>MrBon STUDIO X</span></div>
       <p class="subtitle" data-i18n="subtitle"></p>
@@ -501,11 +537,24 @@ body.mc-shake #app{animation:shake .24s linear}
       </header>
 
       <div class="p-card">
-        <img id="p-avatar" class="avatar big" src="images/avatar-default.png" alt="" draggable="false">
+        <img id="p-avatar" class="avatar big" referrerpolicy="no-referrer" src="images/avatar-default.png" alt="" draggable="false">
         <div class="p-id">
           <div class="p-name"><span>@</span><input id="p-name" type="text" maxlength="16" spellcheck="false" autocomplete="off" aria-label="username"></div>
           <div class="p-trophies"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span data-i18n="trophies">Трофеи</span>: <b id="p-trophies">0</b></div>
         </div>
+      </div>
+
+      <div id="auth-box">
+        <div id="auth-in" hidden>
+          <div class="g-user"><img id="a-pic" class="avatar" alt="" referrerpolicy="no-referrer"><div><b id="a-name"></b><small id="a-mail"></small></div></div>
+          <div class="a-id"><small data-i18n="authId">Player ID</small><code id="a-id">…</code><button id="btn-copy-id" class="btn btn-small" type="button" data-i18n="authCopy">Копировать</button></div>
+          <button id="btn-signout" class="btn btn-small btn-danger" type="button" data-i18n="logout">Выйти</button>
+        </div>
+        <div id="auth-out" hidden>
+          <button id="btn-google-2" class="btn-google js-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
+        </div>
+        <p id="auth-note" class="note"></p>
+        <p id="auth-guest" class="note" data-i18n="guestNote"></p>
       </div>
 
       <h3 class="sub" data-i18n="stats">Статистика</h3>
@@ -515,7 +564,7 @@ body.mc-shake #app{animation:shake .24s linear}
       <ul id="p-ach" class="ach"></ul>
 
       <h3 class="sub" data-i18n="account">Аккаунт</h3>
-      <div id="g-box" class="gbox">
+      <div id="g-box" class="gbox" hidden>
         <div id="g-connected" hidden>
           <div class="g-user"><img id="g-pic" class="avatar" alt="" referrerpolicy="no-referrer"><div><b id="g-user-name"></b><small id="g-user-mail"></small></div></div>
           <p id="g-sync" class="note"></p>
@@ -683,7 +732,7 @@ BB.Config = {
 /* Shared helpers: random, timers registry, rAF loop with dt. */
 (function (BB) {
   'use strict';
-  BB.BUILD = 'single-20261129';   // must equal <meta name="bb-build"> in index.html; used to spot stale cached copies
+  BB.BUILD = 'single-20261129-fb';   // must equal <meta name="bb-build"> in index.html; used to spot stale cached copies
   const buf = new Uint32Array(1);
   const rand = {
     float() {
@@ -813,7 +862,7 @@ BB.Config = {
       music: 'Музыка', sfx: 'Эффекты', mute: 'Выключить звук', difficulty: 'Сложность', easy: 'Лёгкая', normal: 'Обычная', hard: 'Сложная',
       quality: 'Качество эффектов', low: 'Низкое', medium: 'Среднее', high: 'Высокое', language: 'Язык', fullscreen: 'Полный экран', toggle: 'Вкл / выкл',
       resetProgress: 'Сбросить прогресс', reset: 'Сбросить', cancel: 'Отмена', resetConfirm: 'Весь прогресс, рекорды и трофеи на этом устройстве будут удалены. Настройки сохранятся.',
-      trophies: 'Трофеи', stats: 'Статистика', achievements: 'Достижения', account: 'Аккаунт', logout: 'Выйти',
+      trophies: 'Трофеи', stats: 'Статистика', achievements: 'Достижения', account: 'Аккаунт', authIn: 'Войти через Google', authLoading: 'Проверка входа…', authId: 'Player ID', authCopy: 'Копировать', authCopied: 'Player ID скопирован', authUnavail: 'Вход недоступен: нет связи с Firebase. Игра работает как гость.', authWait: 'Подождите, вход загружается…', authWebview: 'Google не разрешает вход во встроенных браузерах (Telegram и др.). Откройте игру в Chrome.', authOpenChrome: 'Открыть в Chrome', authDomain: 'Домен сайта не добавлен в Firebase (Authentication → Settings → Authorized domains).', authOff: 'Вход через Google не включён в Firebase (Authentication → Sign-in method).', authNet: 'Нет сети. Попробуйте ещё раз.', authEnv: 'Этот браузер не поддерживает вход. Откройте игру по ссылке https:// в Chrome.', authFail: 'Не удалось войти', authOutDone: 'Вы вышли из аккаунта', authHello: 'Вы вошли', logout: 'Выйти',
       guestNote: 'Гости играют без аккаунта: прогресс хранится только в этом браузере.',
       guest: 'Гость',
       audioOk: 'Звук работает.', audioBlocked: 'Браузер заблокировал звук — коснитесь экрана или нажмите любую кнопку.', audioWait: 'Звук включится после первого касания.',
@@ -852,7 +901,7 @@ BB.Config = {
       music: 'Music', sfx: 'Sound effects', mute: 'Mute all', difficulty: 'Difficulty', easy: 'Easy', normal: 'Normal', hard: 'Hard',
       quality: 'Effects quality', low: 'Low', medium: 'Medium', high: 'High', language: 'Language', fullscreen: 'Fullscreen', toggle: 'Toggle',
       resetProgress: 'Reset progress', reset: 'Reset', cancel: 'Cancel', resetConfirm: 'All progress, records and trophies on this device will be deleted. Settings are kept.',
-      trophies: 'Trophies', stats: 'Statistics', achievements: 'Achievements', account: 'Account', logout: 'Log out',
+      trophies: 'Trophies', stats: 'Statistics', achievements: 'Achievements', account: 'Account', authIn: 'Sign in with Google', authLoading: 'Checking sign-in…', authId: 'Player ID', authCopy: 'Copy', authCopied: 'Player ID copied', authUnavail: 'Sign-in unavailable: cannot reach Firebase. The game works as a guest.', authWait: 'Please wait, sign-in is loading…', authWebview: 'Google does not allow sign-in inside embedded browsers (Telegram etc.). Open the game in Chrome.', authOpenChrome: 'Open in Chrome', authDomain: 'This site domain is not added in Firebase (Authentication → Settings → Authorized domains).', authOff: 'Google sign-in is not enabled in Firebase (Authentication → Sign-in method).', authNet: 'No network. Try again.', authEnv: 'This browser does not support sign-in. Open the game from an https:// link in Chrome.', authFail: 'Sign-in failed', authOutDone: 'You are signed out', authHello: 'Signed in', logout: 'Log out',
       guestNote: 'Guests play without an account: progress is stored in this browser only.',
       guest: 'Guest',
       audioOk: 'Audio is working.', audioBlocked: 'The browser blocked audio — tap the screen or press any button.', audioWait: 'Audio starts after your first tap.',
@@ -1261,7 +1310,7 @@ BB.Config = {
 
   const P = BB.Profile = {
     name() { return S.data.profile.name || 'Player'; },
-    avatar() { return (BB.Cloud && BB.Cloud.picture()) || DEF_AVATAR; },
+    avatar() { return (BB.Auth && BB.Auth.photo()) || (BB.Cloud && BB.Cloud.picture()) || DEF_AVATAR; },
     init() {
       const inp = BB.$('#p-name');
       inp.addEventListener('input', () => { inp.value = clean(inp.value); });
@@ -1270,7 +1319,7 @@ BB.Config = {
     },
     refresh() {
       const d = S.data, p = d.progress;
-      BB.$('#lobby-name').textContent = '@' + this.name(); BB.$('#lobby-trophies').textContent = p.trophies;
+      BB.$('#lobby-name').textContent = (BB.Auth && BB.Auth.user) ? BB.Auth.user.name : '@' + this.name(); BB.$('#lobby-trophies').textContent = p.trophies;
       BB.$('#lobby-avatar').src = this.avatar(); BB.$('#p-avatar').src = this.avatar();
       const inp = BB.$('#p-name'); if (document.activeElement !== inp) inp.value = this.name();
       BB.$('#p-trophies').textContent = p.trophies;
@@ -2469,6 +2518,91 @@ BB.Config = {
 
 </script>
 <script>
+/* ===== MODULE: auth (Firebase Authentication UI layer) =====
+ * Pure UI/state. The Firebase SDK itself lives in the <script type="module"> at the end of the file and plugs in via BB.Auth.attach().
+ * If Firebase cannot load (offline, blocked) the game keeps working as a guest and says so. No passwords or tokens are handled here. */
+(function (BB) {
+  'use strict';
+  const DEF = 'images/avatar-default.png';
+  let impl = null, state = 'loading', user = null, err = '', busy = false;
+  const ua = navigator.userAgent || '';
+  const embedded = /Telegram|; wv\)|FBAN|FBAV|Instagram|Line\/|MiuiBrowser.*wv/i.test(ua);
+  const $$ = s => document.querySelectorAll(s);
+  const t = k => BB.t(k);
+  const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+  /* Player ID: deterministic from the Firebase uid (which is unique per Google account), so the same player always gets the same ID on every device. */
+  async function playerId(uid) {
+    let b;
+    try { b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('blockbon:' + uid))); }
+    catch (e) { b = new Uint8Array(5); let a = 0x811c9dc5; for (let i = 0; i < 5; i++) { for (let k = 0; k < uid.length; k++) { a ^= uid.charCodeAt(k) + i; a = Math.imul(a, 16777619) >>> 0; } b[i] = a & 255; } }
+    let bits = 0, v = 0, o = '';
+    for (let i = 0; i < b.length && o.length < 8; i++) { v = (v << 8) | b[i]; bits += 8; while (bits >= 5 && o.length < 8) { o += A32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; }
+    return 'BB-' + o.slice(0, 4) + '-' + o.slice(4, 8);
+  }
+  function describe(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' || c === 'auth/user-cancelled') return '';
+    if (c === 'auth/unauthorized-domain') return t('authDomain');
+    if (c === 'auth/operation-not-allowed') return t('authOff');
+    if (c === 'auth/network-request-failed') return t('authNet');
+    if (c === 'auth/operation-not-supported-in-this-environment') return t('authEnv');
+    return t('authFail') + (c ? ' (' + c + ')' : '');
+  }
+  const fb = (el, on) => { if (el) el.hidden = !on; };
+
+  const A = BB.Auth = {
+    get user() { return user; }, get state() { return state; }, embedded,
+    photo() { return user && user.photo || ''; },
+    attach(i) { impl = i; this.render(); },
+    _onUser(u) {
+      if (!u) { user = null; state = 'out'; this.render(); return; }
+      user = { uid: u.uid, name: u.name || u.email || 'Player', email: u.email || '', photo: u.photo || '', playerId: '' }; state = 'in'; err = ''; this.render();
+      playerId(u.uid).then(id => { if (user && user.uid === u.uid) { user.playerId = id; this.render(); } });
+    },
+    _fail(e) { err = describe(e); this.render(); },
+    _unavailable() { impl = null; state = 'unavailable'; this.render(); },
+
+    init() {
+      $$('.js-google').forEach(b => b.addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signIn(); }));
+      BB.$('#btn-signout').addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signOut(); });
+      BB.$('#btn-copy-id').addEventListener('click', () => {
+        if (!user || !user.playerId) return;
+        const done = () => BB.UI.toast(t('authCopied'));
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(user.playerId).then(done, () => { /* clipboard blocked */ }); else done();
+      });
+      ['lobby-avatar', 'p-avatar', 'a-pic'].forEach(id => { const im = BB.$('#' + id); if (im) im.addEventListener('error', () => { if (im.getAttribute('src') !== DEF) im.src = DEF; }); });
+      this.render();
+    },
+    async signIn() {
+      if (busy || state === 'in') return;
+      if (!impl) { BB.UI.toast(state === 'loading' ? t('authWait') : t('authUnavail')); return; }
+      busy = true; err = ''; this.render();
+      try { await impl.signIn(); } catch (e) { err = describe(e); }
+      busy = false; this.render();
+    },
+    async signOut() {
+      if (!impl) return;
+      try { await impl.signOut(); BB.UI.toast(t('authOutDone')); } catch (e) { err = t('authFail'); }
+      this.render();
+    },
+
+    render() {
+      const inn = state === 'in';
+      $$('.js-google').forEach(b => { b.disabled = busy || state === 'loading'; });
+      $$('.js-google-label').forEach(s => { s.textContent = state === 'loading' ? t('authLoading') : t('authIn'); });
+      fb(BB.$('#auth-guest'), !inn); fb(BB.$('#btn-google'), !inn); fb(BB.$('#auth-out'), !inn); fb(BB.$('#auth-in'), inn);
+      const hint = BB.$('#auth-hint'), note = BB.$('#auth-note');
+      const msg = err || (state === 'unavailable' ? t('authUnavail') : '');
+      if (hint) { hint.innerHTML = ''; const show = !inn && (msg || embedded); hint.hidden = !show; if (show) { hint.append(document.createTextNode(msg || t('authWebview'))); if (!msg && embedded) { const a = document.createElement('a'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; a.textContent = ' ' + t('authOpenChrome'); hint.append(a); } } }
+      if (note) note.textContent = inn ? '' : (msg || (embedded ? t('authWebview') : ''));
+      if (inn) { BB.$('#a-name').textContent = user.name; BB.$('#a-mail').textContent = user.email; BB.$('#a-id').textContent = user.playerId || '…'; const p = BB.$('#a-pic'); const s = user.photo || DEF; if (p.getAttribute('src') !== s) p.src = s; }
+      try { BB.Profile.refresh(); } catch (e) { /* profile not ready yet */ }
+    }
+  };
+})(window.BB = window.BB || {});
+</script>
+<script>
 /* ===== MODULE: js/main.js ===== */
 /* Boot, screen/overlay management, platform protection, debug helpers. */
 (function (BB) {
@@ -2528,6 +2662,7 @@ BB.Config = {
     step('settings', () => BB.Settings.init());
     step('profile', () => BB.Profile.init());
     step('cloud', () => BB.Cloud.init());
+    step('auth', () => BB.Auth.init());
     step('game', () => BB.Game.init());
     step('background', () => BB.Background.init());
     step('apply settings', () => { BB.Settings.apply(); BB.Profile.refresh(); });
@@ -2581,6 +2716,51 @@ BB.Config = {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window.BB = window.BB || {});
 
+</script>
+
+<!-- =====================================================================
+  SECTION 4 — FIREBASE AUTHENTICATION (ES module, modular SDK v10, official gstatic CDN)
+  Loaded with dynamic import() so a missing network can never break the game; BB.Auth shows "unavailable" instead.
+  The firebaseConfig values are public identifiers (not secrets) — protect the project with Authorized domains + API-key referrer restriction.
+  ===================================================================== -->
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyCB1_eVE29KqU_0CURx1afKU_w7KcBsEIQ",
+  authDomain: "blockbon.firebaseapp.com",
+  projectId: "blockbon",
+  storageBucket: "blockbon.firebasestorage.app",
+  messagingSenderId: "896471154713",
+  appId: "1:896471154713:web:fb519163146e69f3be6a88",
+  measurementId: "G-ZQBX2LY2PS"
+};
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const BB = window.BB;
+try {
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
+  const [appMod, authMod] = await Promise.race([Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]), timeout]);
+  const { initializeApp } = appMod;
+  const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = authMod;
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);                       // default persistence = IndexedDB/localStorage → the session is restored when the player returns
+  auth.languageCode = (BB && BB.lang) || 'ru';
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  BB.Auth.attach({
+    async signIn() {
+      try { await signInWithPopup(auth, provider); }
+      catch (e) {
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) { await signInWithRedirect(auth, provider); return; }
+        throw e;
+      }
+    },
+    signOut() { return signOut(auth); }
+  });
+  onAuthStateChanged(auth, u => BB.Auth._onUser(u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null), e => BB.Auth._fail(e));
+  getRedirectResult(auth).catch(e => BB.Auth._fail(e));
+} catch (e) {
+  try { console.warn('[BlockBon] Firebase not available:', e); } catch (x) { /* ignore */ }
+  if (BB && BB.Auth) BB.Auth._unavailable(e);
+}
 </script>
 </body>
 </html>
