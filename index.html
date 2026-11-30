@@ -298,9 +298,6 @@ body.mc-shake #app{animation:shake .24s linear}
 @keyframes btnSweep{0%,35%{left:-45%}100%{left:115%}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.lucky{position:fixed;left:0;right:0;top:42%;z-index:45;text-align:center;pointer-events:none;color:#ff4a56;text-shadow:0 0 18px #f00}
-.lucky b{font:900 clamp(22px,6vw,34px)/1.2 var(--title);letter-spacing:.18em}.lucky.on{animation:luckyIn 1.8s steps(12) both}
-@keyframes luckyIn{0%{opacity:0;transform:translateX(-14px) skewX(6deg)}10%{opacity:1;transform:translateX(10px)}20%{transform:none;filter:hue-rotate(60deg)}30%{filter:none}85%{opacity:1}100%{opacity:0}}
 
 /* ---------- keyframes ---------- */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -679,7 +676,6 @@ body.mc-shake #app{animation:shake .24s linear}
 
   <div id="levelup" class="levelup" hidden><b data-i18n="levelCompleted">УРОВЕНЬ ПРОЙДЕН</b><span id="levelup-sub"></span></div>
   <div id="toast" class="toast" hidden></div>
-  <div id="lucky" class="lucky" hidden><b data-i18n="lucky"></b></div>
 </div>
 
 <div id="drag-layer" aria-hidden="true"></div>
@@ -891,12 +887,12 @@ BB.Config = {
     /* Switch to an account: ALWAYS start from empty defaults, then merge only this UID's own save. */
     setUser(u) {
       clearTimeout(timer); uid = u || null; data = fresh();
-      if (uid) { const s = rd(ACC + uid); if (s) { merge(data, { profile: s.profile, progress: s.progress, hints: s.hints }); data.updatedAt = s.updatedAt || 0; } }
+      if (uid) { const s = rd(ACC + uid); if (s) { merge(data, { profile: s.profile, progress: s.progress, hints: s.hints }); data.updatedAt = s.updatedAt || 0; data.resetAt = s.resetAt || 0; } }
       return data;
     },
     clearUser() { clearTimeout(timer); uid = null; data = fresh(); },
-    exportAccount() { return JSON.parse(JSON.stringify({ v: 1, updatedAt: data.updatedAt, profile: data.profile, progress: data.progress, hints: data.hints })); },
-    adopt(obj) { const d = fresh(); merge(d, { profile: obj.profile, progress: obj.progress, hints: obj.hints }); d.updatedAt = obj.updatedAt || Date.now(); data = d; this.flush(); },
+    exportAccount() { return JSON.parse(JSON.stringify({ v: 1, updatedAt: data.updatedAt, resetAt: data.resetAt || 0, profile: data.profile, progress: data.progress, hints: data.hints })); },
+    adopt(obj) { const d = fresh(); merge(d, { profile: obj.profile, progress: obj.progress, hints: obj.hints }); d.updatedAt = obj.updatedAt || Date.now(); d.resetAt = obj.resetAt || 0; data = d; this.flush(); },
     onSave(fn) { listeners.push(fn); },
     save() {
       data.updatedAt = Date.now();
@@ -907,12 +903,12 @@ BB.Config = {
       clearTimeout(timer);
       try {
         device = data.settings; localStorage.setItem(DEV, JSON.stringify({ settings: data.settings }));
-        if (uid) localStorage.setItem(ACC + uid, JSON.stringify({ v: 1, updatedAt: data.updatedAt, profile: data.profile, progress: data.progress, hints: data.hints }));   // never written without a signed-in account
+        if (uid) localStorage.setItem(ACC + uid, JSON.stringify({ v: 1, updatedAt: data.updatedAt, resetAt: data.resetAt || 0, profile: data.profile, progress: data.progress, hints: data.hints }));   // never written without a signed-in account
         this.available = true;
       } catch (e) { this.available = false; }
     },
     replace(obj) { data = fresh(); merge(data, obj); this.flush(); },
-    reset() { const keep = { profile: data.profile, hints: data.hints }; const s = data.settings; data = fresh(); data.settings = s; merge(data, keep); this.flush(); }
+    reset() { const keep = { profile: data.profile, hints: data.hints }; const s = data.settings; data = fresh(); data.settings = s; merge(data, keep); data.resetAt = data.updatedAt = Date.now(); this.flush(); }
   };
   window.addEventListener('pagehide', () => BB.Storage.flush());
 })(window.BB = window.BB || {});
@@ -946,7 +942,7 @@ BB.Config = {
       a_win: 'Чистая победа', a_win_d: 'Пройдите все уровни',
       a_still: 'Не двигаться', a_still_d: 'Пройдите 3 проверки движения',
       a_survive: 'Выживший', a_survive_d: 'Пройдите любое испытание вируса',
-      achUnlocked: 'Достижение', lucky: 'ПОВЕЗЛО... ПОКА',
+      achUnlocked: 'Достижение',
       // challenges
       ch_skill: 'СКИЛЛ-ЧЕК', ch_tap: 'НАЖМИ НА КРУГ', ch_control: 'КОНТРОЛЬ',
       ch_skill_h: 'Нажми, когда стрелка внутри светлой зоны', ch_tap_h: 'Нажимай на красные круги, пока они не исчезли. Мимо — провал', ch_control_h: 'Остановите звезду в зелёной зоне. Три ошибки — провал',
@@ -985,7 +981,7 @@ BB.Config = {
       a_win: 'Clean victory', a_win_d: 'Complete all levels',
       a_still: 'Stay still', a_still_d: 'Pass 3 movement checks',
       a_survive: 'Survivor', a_survive_d: 'Beat any virus challenge',
-      achUnlocked: 'Achievement', lucky: 'LUCKY... FOR NOW',
+      achUnlocked: 'Achievement',
       ch_skill: 'SKILL CHECK', ch_tap: 'TAP THE CIRCLE', ch_control: 'CONTROL',
       ch_skill_h: 'Press when the needle is inside the bright zone', ch_tap_h: 'Tap the red circles before they vanish. Missing is a failure', ch_control_h: 'Stop the star inside the green zone. Three mistakes fail',
       mistakes: 'Mistakes', round: 'Round', press: 'PRESS',
@@ -1216,7 +1212,7 @@ BB.Config = {
   let session = null, gsiPromise = null, pushTimer = 0, status = '', syncing = false, shopSeq = 0;
 
   const base = () => String(BB.Config.API_BASE || '').replace(/\/$/, '');
-  function loadSession() { try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); session = s && s.token && s.expiresAt > Date.now() ? s : null; if (!session) localStorage.removeItem(SESSION_KEY); } catch (e) { session = null; } }
+  function loadSession() { session = null; try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ } }   // legacy own-server login is disabled: Firebase is the only account system
   function saveSession() { try { session ? localStorage.setItem(SESSION_KEY, JSON.stringify(session)) : localStorage.removeItem(SESSION_KEY); } catch (e) { /* storage blocked: stays in memory */ } }
   function expire() { session = null; saveSession(); status = BB.t('gExpired'); BB.Profile.refresh(); C.render(); }
 
@@ -1940,7 +1936,7 @@ BB.Config = {
     start(opts) {
       if (this.running) return;
       if (!BB.Virus.set('JUMPSCARE')) return;
-      this.running = true; this.force = !!(opts && opts.force); BB.Profile.count('jumpscares');
+      this.running = true; this.force = !!(opts && opts.force); this.lose = !!(opts && opts.lose); BB.Profile.count('jumpscares');
       const el = BB.$('#jumpscare'); el.hidden = false; void el.offsetWidth; el.classList.add('on'); document.body.classList.add('js-on');
       BB.Audio.play('scream', { restart: true });
       BB.vibrate([140, 40, 140, 40, 300]);
@@ -1952,7 +1948,8 @@ BB.Config = {
       this.lastMs = Math.round(performance.now() - t0);
       this.hide();
       BB.Audio.stop('scream', 250);
-      BB.Challenges.decide(this.force);           // forced → always a challenge; otherwise 60 % challenge / 40 % visible "lucky" result
+      if (this.lose) { this.lose = false; BB.Audio.resumeAmbient(); BB.Game.gameOver(); return; }   // lost a challenge → game over right after the scream
+      BB.Challenges.decide(this.force);           // forced → always a challenge; otherwise 60 % challenge / 40 % back to the puzzle
     },
     hide() {
       this.running = false; const el = BB.$('#jumpscare'); el.classList.remove('on'); el.hidden = true; document.body.classList.remove('js-on');
@@ -2191,10 +2188,11 @@ BB.Config = {
 <script>
 /* ===== MODULE: js/challenges.js ===== */
 /* Survival challenge manager.
- * After the jumpscare: 60 % a challenge starts (random one of three), 40 % nothing.
+ * After the jumpscare: 60 % a challenge starts (random one of three), 40 % nothing (no banner).
  * The one-minute virus sound plays while a challenge is active; the challenge is also capped at 60 s.
  *
- * DEFINED FAILURE RULES (shown to the player on the result card):
+ * FAILURE RULE (current): failing ANY challenge (wrong timing, missed target, 3 control mistakes, or the 60 s cap) = jumpscare + scream + GAME OVER.
+ * The old per-challenge penalties below are no longer applied (kept for reference):
  *   SKILL_CHECK      wrong timing / missed zone  → lose 15 % of the current score (never drops below the current level's start)
  *   TAP_THE_CIRCLE   missed or expired target     → lose 25 % of the current score (same floor)
  *   CONTROL_MINIGAME 3 mistakes                   → COMPLETE progress loss: score, level and board are reset
@@ -2223,7 +2221,7 @@ BB.Config = {
     name: '', last: '', inst: null, ended: true, clock: 0,
 
     /* force = true: a challenge ALWAYS starts (the player tapped the red star).
-     * force = false: 60 % challenge, 40 % a short visible "lucky" banner (never a silent return to the board).
+     * force = false: 60 % challenge, 40 % straight back to the puzzle.
      * The challenge is random among the three but never the same one twice in a row. */
     decide(force) {
       if (!BB.Virus.set('CHALLENGE_DECISION')) { BB.Virus.abort(); BB.Virus.returnToNormal(); return; }
@@ -2232,12 +2230,7 @@ BB.Config = {
         const name = BB.rand.pick(pool); this.last = name;
         try { this.start(name); } catch (e) { console.error(e); }
         if (BB.Virus.state !== name) { this.cancel(); BB.Virus.abort(); BB.Virus.returnToNormal(); }   // safety net: never leave the player stuck
-      } else this.lucky();
-    },
-    lucky() {
-      const b = BB.$('#lucky'); if (!b) { BB.Virus.returnToNormal(); return; } b.hidden = false; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-      BB.Audio.play('glitch2'); BB.vibrate(40);
-      BB.Timers.set(() => { b.hidden = true; b.classList.remove('on'); BB.Virus.returnToNormal(); }, 1800, 'ch2');
+      } else BB.Virus.returnToNormal();             // 40 %: the jumpscare itself was the event, back to the puzzle
     },
 
     start(name) {
@@ -2268,16 +2261,15 @@ BB.Config = {
       BB.Timers.set(() => this.close(), 1300, 'ch2');
     },
 
+    /* FAILED CHALLENGE = THE RUN IS LOST: the layer disappears, the MrBon jumpscare + scream plays (1 s), then GAME OVER. No penalty card, no second chance. */
     fail(reasonKey) {
       if (this.ended) return; this.ended = true;
       this.stopInst(); BB.Audio.stop('virus');
       BB.Virus.set('CHALLENGE_FAILURE');
-      BB.Audio.play('failure'); BB.Audio.play('glitch2'); BB.vibrate([80, 30, 80, 30, 200]);
       BB.Profile.count('challengesLost');
-      const rule = RULES[this.name]; let pen;
-      if (rule.type === 'penalty') { const lost = BB.Game.applyPenalty(rule.pct); pen = BB.t(lost ? 'penaltyScore' : 'penaltyNone', { n: lost }); }
-      else { BB.Game.resetRun(); pen = BB.t('progressLost'); }
-      this.showResult(false, BB.t('chFailed'), BB.t(reasonKey), pen, true);
+      this.hideLayer();
+      BB.Jumpscare.start({ lose: true });
+      if (!BB.Jumpscare.running) { BB.Audio.resumeAmbient(); BB.Game.gameOver(); }   // safety net: the run is lost even if the jumpscare could not start
     },
 
     showResult(ok, title, text, pen, button) {
@@ -2298,9 +2290,8 @@ BB.Config = {
       document.body.classList.remove('ch-on');
     },
     cancel() {
-      if (this.ended && BB.$('#challenge').hidden && (!BB.$('#lucky') || BB.$('#lucky').hidden)) return;
+      if (this.ended && BB.$('#challenge').hidden) return;
       this.ended = true; this.stopInst(); BB.Timers.clearGroup('ch'); BB.Timers.clearGroup('ch2'); this.hideLayer(); BB.Audio.stop('virus');
-      const lk = BB.$('#lucky'); if (lk) { lk.hidden = true; lk.classList.remove('on'); }
     }
   };
 })(window.BB = window.BB || {});
@@ -2320,7 +2311,7 @@ BB.Config = {
     TAP_THE_CIRCLE: ['CHALLENGE_SUCCESS', 'CHALLENGE_FAILURE', 'NORMAL'],
     CONTROL_MINIGAME: ['CHALLENGE_SUCCESS', 'CHALLENGE_FAILURE', 'NORMAL'],
     CHALLENGE_SUCCESS: ['NORMAL'],
-    CHALLENGE_FAILURE: ['NORMAL', 'GAME_OVER'],
+    CHALLENGE_FAILURE: ['NORMAL', 'GAME_OVER', 'JUMPSCARE'],
     GAME_OVER: ['NORMAL'],
     VICTORY: ['NORMAL']
   };
@@ -2610,8 +2601,8 @@ BB.Config = {
   const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const idCache = {};
   const KEYS = ['wins', 'losses', 'trophies', 'level', 'best'];
-  const CAP = { wins: 3, losses: 3, trophies: 12, level: 2, best: 20000 };      // must match firestore.rules (per write)
-  const MIN_GAP = 10000;                                                          // rules: >8 s between writes
+  const CAP = { wins: 1, losses: 3, trophies: 12, level: 1, best: 20000 };      // must match firestore.rules (per write)
+  const MIN_GAP = 61000;                                                          // rules: more than 60 s between writes
 
   /* Player ID: deterministic from the Firebase UID (unique per Google account) → identical on every device, cannot be chosen by the player. */
   async function playerId(uid) {
@@ -2639,6 +2630,8 @@ BB.Config = {
   /* ---- merge of the local copy and the cloud copy OF THE SAME ACCOUNT: lifetime numbers never go down, achievements are united,
    *      the most recently changed copy wins for profile / hints / unfinished run ---- */
   function mergeAcc(a, b) {
+    if ((b.resetAt || 0) > (a.updatedAt || 0)) return clone(b);      // the cloud copy was RESET after this device last changed anything: the reset wins
+    if ((a.resetAt || 0) > (b.updatedAt || 0)) return clone(a);
     const out = clone((a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b), pa = a.progress || {}, pb = b.progress || {}, po = out.progress = out.progress || {};
     ['best', 'total', 'trophies', 'maxLevel'].forEach(k => { po[k] = Math.max(+pa[k] || 0, +pb[k] || 0); });
     po.stats = po.stats || {}; const sa = pa.stats || {}, sb = pb.stats || {};
@@ -2680,12 +2673,14 @@ BB.Config = {
       const c = cloud(); if (!c || !user || !synced || pushing) return; pushing = true; const uid = user.uid;
       try {
         if (pub === null) pub = await c.getPublic(uid);
+        if (!user || user.uid !== uid || BB.Storage.uid !== uid) { pushing = false; return; }   // account changed while waiting: never write one account's numbers to another UID
         const wait = lastWrite + MIN_GAP - Date.now();
         if (wait > 0 && !force) { pushing = false; this.schedulePublic(wait + 300); return; }
         const tg = target(), base = pub || { wins: 0, losses: 0, trophies: 0, level: 1, best: 0 }, next = {};
         KEYS.forEach(k => { next[k] = Math.max(base[k], Math.min(tg[k], base[k] + CAP[k])); });
         next.rating = rating(next); next.name = cleanName(user.name); next.photo = okPhoto(user.photo) ? user.photo : '';
         const changed = !pub || ['wins', 'losses', 'trophies', 'level', 'best', 'name', 'photo'].some(k => pub[k] !== next[k]);
+        if (!user || user.uid !== uid || BB.Storage.uid !== uid) { pushing = false; return; }
         if (changed) { await c.setPublic(uid, next); lastWrite = Date.now(); pub = next; }
         if (KEYS.some(k => next[k] < tg[k])) this.schedulePublic(MIN_GAP + 500);
       } catch (e) { pub = null; if (user && user.uid === uid) this.schedulePublic(20000); }
