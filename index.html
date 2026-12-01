@@ -389,18 +389,25 @@ body.mc-shake #app{animation:shake .24s linear}
 @media (max-height:480px){.title.has-logo{width:min(46vh,380px);margin-bottom:10px}}
 #screen-lobby{overflow:hidden}
 #screen-lobby .lobby-top,#screen-lobby .lobby-center,#screen-lobby .lobby-bottom{position:relative;z-index:2}
-#screen-lobby .btn{background:linear-gradient(#7d1014,#470708);border-color:#c8202e;box-shadow:0 0 18px rgba(255,31,45,.28),inset 0 0 14px rgba(255,31,45,.16);position:relative;overflow:hidden;animation:lobbyJit 7s infinite}
-#screen-lobby .btn-primary{background:linear-gradient(#a8161b,#5e0809);border-color:#ff4a56}
-#screen-lobby .btn:hover{box-shadow:0 0 28px rgba(255,31,45,.55),inset 0 0 16px rgba(255,31,45,.28)}
-#screen-lobby .btn-primary::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 3px,rgba(120,160,255,.35) 3px 5px);animation:lobbyScan 7s infinite}
-#screen-lobby #btn-settings{animation-delay:.35s}
-@keyframes lobbyScan{0%,86%,100%{opacity:0;transform:none}88%{opacity:1;transform:translateX(-4px)}91%{opacity:.45;transform:translateX(4px)}94%{opacity:1;transform:none}97%{opacity:0}}
-@keyframes lobbyJit{0%,87%,100%{transform:none}88%{transform:translateX(-4px) skewX(-5deg)}90%{transform:translateX(5px)}92%{transform:none}}
-.lobby-head{position:absolute;left:50%;bottom:-11vw;width:min(46vw,250px);transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;-webkit-user-drag:none;
-  filter:drop-shadow(0 0 16px rgba(255,0,0,.55));opacity:.92;animation:lobbyHead 8s ease-in-out infinite}
-@keyframes lobbyHead{0%,100%{transform:translate(-50%,0)}45%{transform:translate(-50%,-2.5vw)}86%{transform:translate(-50%,-2.5vw) skewX(0)}88%{transform:translate(-47%,-2.5vw) skewX(-6deg);filter:drop-shadow(-5px 0 0 #0ff) drop-shadow(5px 0 0 #f0f)}91%{transform:translate(-53%,-2.5vw) skewX(5deg)}94%{transform:translate(-50%,-2.5vw)}}
-.q-low .lobby-head,.q-low #screen-lobby .btn,.q-low #screen-lobby .btn::before{animation:none}
-@media (prefers-reduced-motion:reduce){.lobby-head,#screen-lobby .btn,#screen-lobby .btn::before{animation:none}}
+.lobby-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.av-grid button{appearance:none;border:2px solid var(--line);background:rgba(11,26,66,.85);border-radius:50%;padding:0;width:54px;height:54px;cursor:pointer;overflow:hidden}
+.av-grid button.on{border-color:#79b0ff;box-shadow:0 0 12px rgba(47,140,255,.7)}
+.av-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.av-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:#2f8cff;margin-top:1px}
+.inbox{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.inbox li{padding:9px 11px;border-radius:10px;background:rgba(0,0,0,.25);font-size:13.5px;line-height:1.4;text-align:left}
+.inbox li.unread{border-left:3px solid #79b0ff}
+.inbox small{display:block;color:var(--muted);margin-top:3px}
+#ban-appeal{width:100%;box-sizing:border-box;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:#fff;padding:9px;font:inherit;resize:vertical}
+.lb-row .lb-reward{color:#ffd36a;font-weight:800}
+.lobby-tools{display:flex;gap:10px}
+#screen-lobby .lobby-bottom{padding-bottom:min(44vw,230px)}
+.lobby-tools .icon-btn{width:48px;height:48px;border:2px solid #79b0ff;background:linear-gradient(#3585ff,#1b52cc);box-shadow:0 0 14px rgba(47,140,255,.45);cursor:pointer;border-radius:14px;display:grid;place-items:center;padding:0}
+.lobby-tools .icon-btn:hover{box-shadow:0 0 22px rgba(47,140,255,.8)}
+.lobby-head{position:absolute;left:50%;bottom:0;width:min(40vw,220px);transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 14px rgba(47,140,255,.45));opacity:.95}
 @media (max-height:480px){.lobby-head{display:none}}
 
 
@@ -411,7 +418,7 @@ body.mc-shake #app{animation:shake .24s linear}
 .login-note{max-width:min(86vw,340px);text-align:center}
 .lb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .lb-tabs button{appearance:none;border:2px solid var(--line);background:rgba(11,26,66,.85);color:#cfe0ff;border-radius:12px;padding:10px 8px;font:700 12.5px/1.2 var(--font);letter-spacing:.03em;cursor:pointer}
-.lb-tabs button.on{background:linear-gradient(#a8161b,#5e0809);border-color:#ff4a56;color:#fff;box-shadow:0 0 14px rgba(255,31,45,.35)}
+.lb-tabs button.on{background:linear-gradient(#3585ff,#1b52cc);border-color:#79b0ff;color:#fff;box-shadow:0 0 14px rgba(47,140,255,.45)}
 .lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .lb-row{display:grid;grid-template-columns:34px 44px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(16,38,92,.5);border:1px solid rgba(47,123,255,.25)}
 .lb-row.me{border-color:#ff4a56;background:rgba(120,12,20,.45)}
@@ -454,7 +461,8 @@ body.mc-shake #app{animation:shake .24s linear}
       <h1 class="title has-logo" aria-label="BLOCK BON by MrBon StudioX"><span class="logo-plate"><img src="images/blockbon-logo.png" alt="BLOCK BON by MrBon StudioX" draggable="false"></span></h1>
       <p id="login-msg" class="login-msg"></p>
       <button id="btn-google" class="btn-google js-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="js-google-label"></span></button>
-        <p id="auth-hint" class="auth-hint" hidden></p>
+      <button id="btn-guest" class="btn" type="button" data-i18n="guestPlay">ИГРАТЬ КАК ГОСТЬ</button>
+      <p class="note login-note" data-i18n="guestWhy"></p>
       <p id="auth-hint" class="auth-hint" hidden></p>
       <button id="btn-retry" class="btn btn-small" type="button" hidden data-i18n="retry">Повторить</button>
       <p class="note login-note" data-i18n="loginWhy"></p>
@@ -475,7 +483,9 @@ body.mc-shake #app{animation:shake .24s linear}
         <button type="button" role="tab" data-k="trophies" data-i18n="lbTrophies">Больше всего трофеев</button>
         <button type="button" role="tab" data-k="level" data-i18n="lbLevel">Высший уровень</button>
         <button type="button" role="tab" data-k="rating" data-i18n="lbBest">Лучшие игроки</button>
+        <button type="button" role="tab" data-k="daily" data-i18n="lbDaily">Дневной рейтинг</button>
       </div>
+      <p id="lb-daily" class="note" hidden></p>
       <p id="lb-status" class="note"></p>
       <ol id="lb-list" class="lb-list"></ol>
     </div>
@@ -490,20 +500,21 @@ body.mc-shake #app{animation:shake .24s linear}
           <small><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span id="lobby-trophies">0</span></small>
         </span>
       </button>
+      <div class="lobby-tools">
+        <button id="btn-leaderboard" class="icon-btn" type="button" aria-label="Leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg></button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
+      </div>
     </header>
 
     <div class="lobby-center">
       <h1 class="title has-logo" aria-label="BLOCK BON by MrBon StudioX"><span class="logo-plate"><img src="images/blockbon-logo.png" alt="BLOCK BON by MrBon StudioX" draggable="false"></span></h1>
       <div class="lobby-buttons">
         <button id="btn-play" class="btn btn-primary btn-xl" type="button" data-i18n="play">ИГРАТЬ</button>
-        <button id="btn-leaderboard" class="btn btn-xl" type="button" data-i18n="leaderboard">ТАБЛИЦА ЛИДЕРОВ</button>
-        <button id="btn-settings" class="btn btn-xl" type="button" data-i18n="settings">НАСТРОЙКИ</button>
       </div>
     </div>
 
     <img class="lobby-head" src="images/mrbon-virus-head.png" alt="" draggable="false">
     <footer class="lobby-bottom">
-      <div class="brand"><img src="images/studio-logo.png" alt="" draggable="false"><span>MrBon STUDIO X</span></div>
       <p class="subtitle" data-i18n="subtitle"></p>
     </footer>
   </section>
@@ -589,7 +600,7 @@ body.mc-shake #app{animation:shake .24s linear}
       <div class="p-card">
         <img id="p-avatar" class="avatar big" referrerpolicy="no-referrer" src="images/avatar-default.png" alt="" draggable="false">
         <div class="p-id">
-          <div class="p-name"><span>@</span><input id="p-name" type="text" maxlength="16" spellcheck="false" autocomplete="off" aria-label="username"></div>
+          <div class="p-name"><input id="p-name" type="text" maxlength="20" spellcheck="false" autocomplete="off" aria-label="username"></div>
           <div class="p-trophies"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM5 5H3v1a4 4 0 0 0 4 4M19 5h2v1a4 4 0 0 1-4 4M12 12v4m-4 4h8m-6 0v-4h4v4"/></svg><span data-i18n="trophies">Трофеи</span>: <b id="p-trophies">0</b></div>
         </div>
       </div>
@@ -601,6 +612,42 @@ body.mc-shake #app{animation:shake .24s linear}
           <button id="btn-signout" class="btn btn-small btn-danger" type="button" data-i18n="logout">Выйти</button>
         </div>
         <p id="auth-note" class="note"></p>
+      </div>
+
+      <div id="av-box" class="gbox">
+        <h3 class="sub" data-i18n="avatarTitle">Аватар</h3>
+        <div id="av-grid" class="av-grid"></div>
+        <div class="av-actions">
+          <button id="btn-av-upload" class="btn btn-small" type="button" data-i18n="avUpload">Загрузить своё фото</button>
+          <button id="btn-av-remove" class="btn btn-small" type="button" data-i18n="avRemove">Убрать своё фото</button>
+          <input id="av-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <p id="av-note" class="note"></p>
+      </div>
+
+      <div id="priv-box" class="gbox" hidden>
+        <h3 class="sub" data-i18n="privTitle">Приватность</h3>
+        <label class="chk"><input id="chk-hidden" type="checkbox"><span data-i18n="privHide">Скрыть мой профиль из общей таблицы лидеров</span></label>
+        <label class="chk"><input id="chk-pid" type="checkbox"><span data-i18n="privPid">Показывать мой Player ID другим игрокам</span></label>
+        <p id="priv-note" class="note" data-i18n="privNote"></p>
+      </div>
+
+      <div id="guest-box" class="gbox" hidden>
+        <b data-i18n="guestTitle">Гостевой режим</b>
+        <p class="note" data-i18n="guestInfo"></p>
+        <button id="btn-guest-google" class="btn btn-primary btn-small js-google" type="button" data-i18n="authIn">Войти через Google</button>
+        <button id="btn-guest-exit" class="btn btn-small" type="button" data-i18n="guestExit">Выйти из гостевого режима</button>
+        <button id="btn-guest-wipe" class="btn btn-small btn-danger" type="button" data-i18n="guestWipe">Удалить данные гостя</button>
+      </div>
+
+      <div id="xfer-box" class="gbox" hidden>
+        <p class="note" data-i18n="xferInfo"></p>
+        <button id="btn-transfer" class="btn btn-small" type="button" data-i18n="xferBtn">Перенести прогресс гостя</button>
+      </div>
+
+      <div id="inbox-box" class="gbox" hidden>
+        <h3 class="sub" data-i18n="inboxTitle">Сообщения</h3>
+        <ul id="inbox-list" class="inbox"></ul>
       </div>
 
       <h3 class="sub" data-i18n="stats">Статистика</h3>
@@ -671,6 +718,36 @@ body.mc-shake #app{animation:shake .24s linear}
       <p data-i18n="resetConfirm"></p>
       <button id="cf-yes" class="btn btn-danger" type="button" data-i18n="reset">Сбросить</button>
       <button id="cf-no" class="btn" type="button" data-i18n="cancel">Отмена</button>
+    </div>
+  </div>
+
+  <div id="ov-transfer" class="overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="xferTitle">Перенести прогресс?</h2>
+      <p id="xfer-text"></p>
+      <button id="xf-yes" class="btn btn-primary" type="button" data-i18n="xferYes">ПЕРЕНЕСТИ</button>
+      <button id="xf-no" class="btn" type="button" data-i18n="xferNo">НЕ СЕЙЧАС</button>
+    </div>
+  </div>
+
+  <div id="ov-wipe" class="overlay" hidden>
+    <div class="modal">
+      <h2 data-i18n="guestWipe">Удалить данные гостя</h2>
+      <p data-i18n="wipeConfirm"></p>
+      <button id="wp-yes" class="btn btn-danger" type="button" data-i18n="reset">Удалить</button>
+      <button id="wp-no" class="btn" type="button" data-i18n="cancel">Отмена</button>
+    </div>
+  </div>
+
+  <div id="ov-ban" class="overlay" hidden>
+    <div class="modal">
+      <h2 id="ban-title"></h2>
+      <p id="ban-reason"></p>
+      <p id="ban-until" class="note"></p>
+      <textarea id="ban-appeal" maxlength="600" rows="4" data-i18n-ph="appealPh"></textarea>
+      <button id="ban-send" class="btn btn-primary" type="button" data-i18n="appealSend">ОТПРАВИТЬ АПЕЛЛЯЦИЮ</button>
+      <p id="ban-msg" class="note"></p>
+      <button id="ban-close" class="btn" type="button" data-i18n="close">ЗАКРЫТЬ</button>
     </div>
   </div>
 
@@ -842,17 +919,19 @@ BB.Config = {
  * copied once to the device preferences. Falls back to memory if localStorage is unavailable. */
 (function (BB) {
   'use strict';
-  const LEGACY = 'blockbon.v1', ACC = 'blockbon.acc.', DEV = 'blockbon.device';
+  const LEGACY = 'blockbon.v1', ACC = 'blockbon.acc.', DEV = 'blockbon.device', GUEST = 'blockbon.guest', GUID = '@guest';
+  const keyOf = u => (u === GUID ? GUEST : ACC + u);   // guest save lives under its own key; a Firebase UID can never equal '@guest'
   const defaults = () => ({
     v: 1, updatedAt: 0,
-    profile: { name: 'Player' },
+    profile: { name: 'Player', avatar: { kind: 'default', id: '' }, avatarData: '' },
     settings: { music: 0.5, sfx: 0.8, mute: false, difficulty: 'normal', quality: 'high', lang: 'ru' },
     progress: {
       best: 0, total: 0, trophies: 0, maxLevel: 1, run: null,
-      stats: { games: 0, lines: 0, placed: 0, checksPassed: 0, checksFailed: 0, challengesWon: 0, challengesLost: 0, victories: 0, losses: 0, jumpscares: 0 },
-      achievements: {}
+      stats: { playSeconds: 0, games: 0, lines: 0, placed: 0, checksPassed: 0, checksFailed: 0, challengesWon: 0, challengesLost: 0, victories: 0, losses: 0, jumpscares: 0 },
+      achievements: {},
+      tel: { placeN: 0, fastN: 0, dragN: 0, dragMs: 0, minGap: 0, events: 0 }
     },
-    hints: { count: 3, ts: 0 }
+    hints: { count: 3, ts: 0, granted: 0, spent: 0 }
   });
   function merge(t, s) {
     if (!s || typeof s !== 'object') return;
@@ -887,9 +966,20 @@ BB.Config = {
     /* Switch to an account: ALWAYS start from empty defaults, then merge only this UID's own save. */
     setUser(u) {
       clearTimeout(timer); uid = u || null; data = fresh();
-      if (uid) { const s = rd(ACC + uid); if (s) { merge(data, { profile: s.profile, progress: s.progress, hints: s.hints }); data.updatedAt = s.updatedAt || 0; data.resetAt = s.resetAt || 0; } }
+      if (uid) { const s = rd(keyOf(uid)); if (s) { merge(data, { profile: s.profile, progress: s.progress, hints: s.hints }); data.updatedAt = s.updatedAt || 0; data.resetAt = s.resetAt || 0; } }
       return data;
     },
+    GUID,
+    /* Guest: separate local save (blockbon.guest). First use copies (never deletes) the pre-account "blockbon.v1" progress so nobody loses it. */
+    setGuest() {
+      if (!rd(GUEST)) {
+        const old = rd(LEGACY);
+        if (old && old.progress) { try { const d = fresh(); merge(d, { profile: old.profile, progress: old.progress, hints: old.hints }); localStorage.setItem(GUEST, JSON.stringify({ v: 1, updatedAt: old.updatedAt || Date.now(), resetAt: 0, profile: d.profile, progress: d.progress, hints: d.hints })); } catch (e) { /* ignore */ } }
+      }
+      return this.setUser(GUID);
+    },
+    readGuest() { return rd(GUEST); },
+    dropGuest() { try { localStorage.removeItem(GUEST); } catch (e) { /* ignore */ } },
     clearUser() { clearTimeout(timer); uid = null; data = fresh(); },
     exportAccount() { return JSON.parse(JSON.stringify({ v: 1, updatedAt: data.updatedAt, resetAt: data.resetAt || 0, profile: data.profile, progress: data.progress, hints: data.hints })); },
     adopt(obj) { const d = fresh(); merge(d, { profile: obj.profile, progress: obj.progress, hints: obj.hints }); d.updatedAt = obj.updatedAt || Date.now(); d.resetAt = obj.resetAt || 0; data = d; this.flush(); },
@@ -903,7 +993,7 @@ BB.Config = {
       clearTimeout(timer);
       try {
         device = data.settings; localStorage.setItem(DEV, JSON.stringify({ settings: data.settings }));
-        if (uid) localStorage.setItem(ACC + uid, JSON.stringify({ v: 1, updatedAt: data.updatedAt, resetAt: data.resetAt || 0, profile: data.profile, progress: data.progress, hints: data.hints }));   // never written without a signed-in account
+        if (uid) localStorage.setItem(keyOf(uid), JSON.stringify({ v: 1, updatedAt: data.updatedAt, resetAt: data.resetAt || 0, profile: data.profile, progress: data.progress, hints: data.hints }));   // never written without a signed-in account
         this.available = true;
       } catch (e) { this.available = false; }
     },
@@ -956,6 +1046,16 @@ BB.Config = {
       shop: 'Магазин', shopOwned: 'Куплено', shopFail: 'Не удалось открыть оплату.', shopCancelled: 'Оплата отменена.', shopPending: 'Проверяем оплату…', shopDone: 'Покупка получена!', shopLate: 'Оплата обрабатывается — предмет появится в профиле через минуту.',
       gLoading: 'Загрузка Google…', gLoadFail: 'Не удалось загрузить сервис Google (нет сети или блокировка).', gSynced: 'Прогресс сохранён в облаке', gSyncFail: 'Облако недоступно. Прогресс сохранён локально.',
       gExpired: 'Сессия Google истекла — войдите снова для синхронизации.',
+      guestPlay: 'ИГРАТЬ КАК ГОСТЬ', guestWhy: 'Гость играет без аккаунта: прогресс хранится только в этом браузере, без таблицы лидеров и наград.',
+      guestTitle: 'Гостевой режим', guestInfo: 'Прогресс гостя хранится только в этом браузере и отделён от аккаунта Google. Гости не попадают в общую таблицу лидеров и не получают награды.',
+      guestExit: 'Выйти из гостевого режима', guestWipe: 'Удалить данные гостя', wipeConfirm: 'Весь прогресс гостя на этом устройстве будет удалён без возможности восстановления. Аккаунты Google не затрагиваются.',
+      xferTitle: 'Перенести прогресс?', xferText: 'На этом устройстве есть прогресс гостя (рекорд {b}, трофеев {t}). Перенести его в аккаунт Google? Лучшие значения объединятся с вашим облачным прогрессом, гостевая копия будет удалена.',
+      xferYes: 'ПЕРЕНЕСТИ', xferNo: 'НЕ СЕЙЧАС', xferBtn: 'Перенести прогресс гостя', xferInfo: 'Найден прогресс гостя на этом устройстве. Его можно перенести в этот аккаунт.', xferDone: 'Прогресс перенесён в аккаунт', close: 'ЗАКРЫТЬ',
+      avatarTitle: 'Аватар', avUpload: 'Загрузить своё фото', avRemove: 'Убрать своё фото', avBad: 'Нужна картинка PNG, JPEG или WebP до 5 МБ.', avSaved: 'Аватар обновлён', avGoogle: 'Фото Google',
+      privTitle: 'Приватность', privHide: 'Скрыть мой профиль из общей таблицы лидеров', privPid: 'Показывать мой Player ID другим игрокам', privNote: 'Скрытый профиль не виден в таблице, не участвует в дневном рейтинге и не получает награды. Ваш прогресс, достижения и трофеи сохраняются. Почта и внутренний ID аккаунта никогда не показываются.',
+      inboxTitle: 'Сообщения', msgNew: 'Новое сообщение от администрации', lbDaily: 'Дневной рейтинг', lbSignIn: 'Таблица лидеров доступна после входа через Google.', lbHiddenNote: 'Ваш профиль скрыт: вы не видны в таблице и не получаете награды.',
+      dayEnds: 'Сброс через', dayScore: 'Очки за день', dayRewards: '1 место — 20 подсказок, 2 — 10, 3 — 5', dayLast: 'Прошлый день', dayRewarded: 'Награда: {n} подсказок', dayNone: 'Пока нет игроков в дневном рейтинге.', hintsGot: 'Получено подсказок: {n}',
+      banPerm: 'Аккаунт заблокирован', banTemp: 'Аккаунт временно заблокирован', banReason: 'Причина: {r}', banUntil: 'До: {d}', appealPh: 'Объясните, почему блокировка ошибочна…', appealSend: 'ОТПРАВИТЬ АПЕЛЛЯЦИЮ', appealSent: 'Апелляция отправлена. Администратор рассмотрит её.', appealFail: 'Не удалось отправить апелляцию.', review: 'Ваши результаты проверяются администрацией; в таблице они появятся после проверки.',
       saved: 'Сохранено'
     },
     en: {
@@ -993,6 +1093,16 @@ BB.Config = {
       shop: 'Shop', shopOwned: 'Owned', shopFail: 'Could not open checkout.', shopCancelled: 'Payment cancelled.', shopPending: 'Checking your payment…', shopDone: 'Purchase received!', shopLate: 'Payment is processing — the item will appear in your profile shortly.',
       gLoading: 'Loading Google…', gLoadFail: 'Could not load the Google service (offline or blocked).', gSynced: 'Progress saved to the cloud', gSyncFail: 'Cloud unavailable. Progress is saved locally.',
       gExpired: 'Google session expired — sign in again to sync.',
+      guestPlay: 'PLAY AS GUEST', guestWhy: 'Guests play without an account: progress stays in this browser only, with no leaderboard or rewards.',
+      guestTitle: 'Guest mode', guestInfo: 'Guest progress is stored only in this browser and is kept separate from your Google account. Guests never appear on the global leaderboard and get no rewards.',
+      guestExit: 'Leave guest mode', guestWipe: 'Delete guest data', wipeConfirm: 'All guest progress on this device will be deleted for good. Google accounts are not affected.',
+      xferTitle: 'Transfer progress?', xferText: 'This device has guest progress (best {b}, trophies {t}). Transfer it to your Google account? The best values are merged with your cloud progress and the guest copy is removed.',
+      xferYes: 'TRANSFER', xferNo: 'NOT NOW', xferBtn: 'Transfer guest progress', xferInfo: 'Guest progress was found on this device. You can transfer it to this account.', xferDone: 'Progress transferred to your account', close: 'CLOSE',
+      avatarTitle: 'Avatar', avUpload: 'Upload your photo', avRemove: 'Remove my photo', avBad: 'Use a PNG, JPEG or WebP image up to 5 MB.', avSaved: 'Avatar updated', avGoogle: 'Google photo',
+      privTitle: 'Privacy', privHide: 'Hide my profile from the public leaderboard', privPid: 'Show my Player ID to other players', privNote: 'A hidden profile is not listed, is excluded from the daily ranking and gets no rewards. Your progress, achievements and trophies stay saved. Your email and internal account ID are never shown.',
+      inboxTitle: 'Messages', msgNew: 'New message from the administrators', lbDaily: 'Daily ranking', lbSignIn: 'The leaderboard is available after signing in with Google.', lbHiddenNote: 'Your profile is hidden: you are not listed and get no rewards.',
+      dayEnds: 'Resets in', dayScore: 'Points today', dayRewards: '1st — 20 hints, 2nd — 10, 3rd — 5', dayLast: 'Previous day', dayRewarded: 'Reward: {n} hints', dayNone: 'No players in the daily ranking yet.', hintsGot: 'Hints received: {n}',
+      banPerm: 'Account banned', banTemp: 'Account temporarily banned', banReason: 'Reason: {r}', banUntil: 'Until: {d}', appealPh: 'Explain why the ban is a mistake…', appealSend: 'SEND APPEAL', appealSent: 'Appeal sent. An administrator will review it.', appealFail: 'Could not send the appeal.', review: 'Your results are being reviewed by the administrators; they will appear on the leaderboard after review.',
       saved: 'Saved'
     }
   };
@@ -1007,6 +1117,7 @@ BB.Config = {
   };
   BB.applyI18n = function (root) {
     root.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = BB.t(e.dataset.i18n); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = BB.t(e.dataset.i18nPh); });
   };
 })(window.BB = window.BB || {});
 
@@ -1376,16 +1487,16 @@ BB.Config = {
 
   const P = BB.Profile = {
     name() { return S.data.profile.name || 'Player'; },
-    avatar() { return (BB.Auth && BB.Auth.photo()) || (BB.Cloud && BB.Cloud.picture()) || DEF_AVATAR; },
+    avatar() { return (BB.Avatars && BB.Avatars.mine()) || DEF_AVATAR; },
     init() {
       const inp = BB.$('#p-name');
       inp.addEventListener('input', () => { inp.value = clean(inp.value); });
-      inp.addEventListener('change', () => { S.data.profile.name = clean(inp.value) || 'Player'; S.save(); P.refresh(); });
+      inp.addEventListener('change', () => { S.data.profile.name = clean(inp.value).trim() || 'Player'; S.save(); P.refresh(); if (BB.Auth && BB.Auth.google) BB.Auth.pushProfile({ displayName: S.data.profile.name }); });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); e.stopPropagation(); });
     },
     refresh() {
       const d = S.data, p = d.progress;
-      BB.$('#lobby-name').textContent = (BB.Auth && BB.Auth.user) ? BB.Auth.user.name : '@' + this.name(); BB.$('#lobby-trophies').textContent = p.trophies;
+      BB.$('#lobby-name').textContent = this.name(); BB.$('#lobby-trophies').textContent = p.trophies;
       BB.$('#lobby-avatar').src = this.avatar(); BB.$('#p-avatar').src = this.avatar();
       const inp = BB.$('#p-name'); if (document.activeElement !== inp) inp.value = this.name();
       BB.$('#p-trophies').textContent = p.trophies;
@@ -1401,7 +1512,7 @@ BB.Config = {
     },
     count(k) { if (!(BB.Auth && BB.Auth.authed)) return 0; const st = S.data.progress.stats; st[k]++; S.save(); return st[k]; }
   };
-  function clean(v) { return v.replace(/[^\p{L}\p{N}_]/gu, '').slice(0, 16); }
+  function clean(v) { return v.replace(/[^\p{L}\p{N}_\-. ]/gu, '').replace(/\s{2,}/g, ' ').slice(0, 20); }
 })(window.BB = window.BB || {});
 
 </script>
@@ -1577,9 +1688,11 @@ BB.Config = {
   }
   BB.Hints = {
     MAX, state,
-    remaining() { return state().count; },
-    msToNext() { const h = state(); return h.count >= MAX ? 0 : Math.max(0, h.ts + HOUR - Date.now()); },
-    use() { const h = state(); if (h.count <= 0) return false; if (h.count >= MAX) h.ts = Date.now(); h.count--; BB.Storage.save(); return true; },
+    /* bonus hints = hints granted by the server (admin gifts / daily rewards) minus the ones already spent; never limited by MAX */
+    bonus() { const h = BB.Storage.data.hints; return Math.max(0, Math.floor((+h.granted || 0) - (+h.spent || 0))); },
+    remaining() { return state().count + this.bonus(); },
+    msToNext() { const h = state(); return (h.count >= MAX || this.bonus() > 0) ? 0 : Math.max(0, h.ts + HOUR - Date.now()); },
+    use() { const h = state(); if (h.count <= 0) { if (this.bonus() <= 0) return false; h.spent = (+h.spent || 0) + 1; BB.Storage.save(); return true; } if (h.count >= MAX) h.ts = Date.now(); h.count--; BB.Storage.save(); return true; },
     /* Best move for the current pieces: {i, r, c} or null. */
     find(board, pieces) {
       let best = null;
@@ -1631,7 +1744,8 @@ BB.Config = {
 
     /* ---------- lifecycle ---------- */
     enter() {
-      if (!(BB.Auth && BB.Auth.authed)) { BB.UI.show('login'); return; }   // GATE: gameplay needs a signed-in account
+      if (!(BB.Auth && BB.Auth.authed)) { BB.UI.show('login'); return; }   // GATE: gameplay needs a Google account or guest mode
+      if (BB.Auth.blocked && BB.Auth.blocked()) return;                       // banned account: the ban dialog is shown instead
       BB.UI.show('game');
       this.active = true; this.paused = false; this.over = false; this.busy = false; this.bannerUp = false;
       this.loadRun(); this.layout(); this.render();
@@ -1734,6 +1848,8 @@ BB.Config = {
     },
     tickHud() {
       if (!this.active) return;
+      const nw = Date.now(), dt = this._tk ? Math.min(2, (nw - this._tk) / 1000) : 0; this._tk = nw;
+      if (!this.paused && !this.over && !document.hidden && dt > 0 && BB.Auth && BB.Auth.authed) { const st = S.data.progress.stats; st.playSeconds = Math.round(((+st.playSeconds || 0) + dt) * 10) / 10; }
       this.renderHintBtn();
       BB.Timers.set(() => this.tickHud(), 1000, 'ui');
     },
@@ -1751,7 +1867,7 @@ BB.Config = {
       const el = BB.Blocks.buildEl(p, cs); el.classList.add('floating');
       BB.$('#drag-layer').appendChild(el);
       BB.$$('.slot')[i].classList.add('dragging');
-      this.drag = { i, p, pid: e.pointerId, el, cs, touch: e.pointerType !== 'mouse', rect: BB.$('#board').getBoundingClientRect(), r: -99, c: -99, valid: false };
+      this.drag = { t0: Date.now(), i, p, pid: e.pointerId, el, cs, touch: e.pointerType !== 'mouse', rect: BB.$('#board').getBoundingClientRect(), r: -99, c: -99, valid: false };
       this._mv = ev => this.onMove(ev); this._up = ev => this.onUp(ev, false); this._cn = ev => this.onUp(ev, true);
       window.addEventListener('pointermove', this._mv, { passive: false });
       window.addEventListener('pointerup', this._up); window.addEventListener('pointercancel', this._cn);
@@ -1768,9 +1884,10 @@ BB.Config = {
     },
     onUp(e, cancel) {
       const d = this.drag; if (!d || e.pointerId !== d.pid) return;
-      const { i, r, c, valid } = d;
+      const { i, r, c, valid } = d; this._dragMs = Date.now() - d.t0;
       this.cancelDrag();
       if (!cancel && valid && this.canAct()) this.place(i, r, c);
+      this._dragMs = null;
     },
     cancelDrag() {
       const d = this.drag; if (!d) return;
@@ -1823,7 +1940,7 @@ BB.Config = {
       const p = this.pieces[i];
       this.clearGhost(); this.clearHint();
       const cells = this.board.place(p, r, c);
-      this.pieces[i] = null; stats().placed++;
+      this.pieces[i] = null; stats().placed++; this.telePlace();
       this.renderBoard(); this.renderTray();
       cells.forEach(k => this.cells[k].classList.add('pop'));
       BB.Timers.set(() => cells.forEach(k => this.cells[k].classList.remove('pop')), 280, 'game');
@@ -1850,6 +1967,13 @@ BB.Config = {
         if (this.board.isEmpty()) { this.addScore(500); this.popup('PERFECT +500'); }
         this.busy = false; this.afterMove();
       }, 380, 'game');
+    },
+    /* Anti-cheat telemetry (reported to the server, which decides what is suspicious): time between placements and drag durations. */
+    telePlace() {
+      const T = S.data.progress.tel, now = Date.now(), gap = this._lastPlace ? now - this._lastPlace : 0; this._lastPlace = now;
+      T.placeN++; if (gap && gap < 250) T.fastN++;
+      if (gap && (!T.minGap || gap < T.minGap)) T.minGap = gap;
+      if (this._dragMs != null) { T.dragN++; T.dragMs += Math.min(this._dragMs, 60000); }
     },
     addScore(pts) {
       this.score += pts; const P = S.data.progress; P.total += pts;
@@ -2321,7 +2445,9 @@ BB.Config = {
       if (to === this.state) return false;
       if (!(ALLOWED[this.state] || []).includes(to)) { console.warn('[virus] blocked', this.state, '->', to); return false; }
       this.log.push(this.state + '>' + to); if (this.log.length > 40) this.log.shift();
-      this.state = to; document.body.dataset.vstate = to; return true;
+      this.state = to; document.body.dataset.vstate = to;
+      if (to === 'MOVEMENT_CHECK' && BB.Auth && BB.Auth.authed) { const T = BB.Storage.data.progress.tel; T.events = (T.events || 0) + 1; }   // anti-cheat telemetry: number of virus events that really ran
+      return true;
     },
     /* ---- scheduler: random, never fixed intervals ---- */
     startScheduler(kind) {
@@ -2581,30 +2707,32 @@ BB.Config = {
 
 </script>
 <script>
-/* ===== MODULE: auth (Firebase Authentication + per-account sync + login gate) =====
+/* ===== MODULE: auth (Firebase Authentication + guest mode + per-account sync + login gate) =====
  * UI/state layer. The Firebase SDK itself lives in the module script at the end of the file and plugs in via BB.Auth.attach().
- * RULES OF THIS MODULE
- *  - Nothing is playable until Firebase reports a signed-in Google account (BB.Auth.authed). Logging out returns to the login screen.
- *  - All game data is stored per Firebase UID (see Storage). The display name is never used as an identifier.
- *  - Private progress  -> Firestore users/{uid}   (only that account can read/write it)
- *  - Public ranking row -> Firestore players/{uid} (readable by signed-in players; writes are bounded by firestore.rules)
- *  - If Firebase cannot be reached the game stays locked and says so (no guest progression). */
+ * WHAT LIVES WHERE
+ *  - GUEST   : only in this browser (localStorage "blockbon.guest"). Never sent anywhere, never on the leaderboard, never rewarded.
+ *  - GOOGLE  : local copy "blockbon.acc.<uid>" + Firestore users/{uid} (private save, owner only).
+ *              Public/ranked data (stats, leaderboard row, daily ranking, rewards, bans) is written ONLY by Cloud Functions after
+ *              server-side validation; the browser cannot write it (see firebase/firestore.rules).
+ *  - Firebase Authentication owns the Google session. No passwords, no tokens are stored by this code (no cookies).
+ *  - The display name is never used as an identifier. */
 (function (BB) {
   'use strict';
-  const DEF = 'images/avatar-default.png';
-  let impl = null, state = 'loading', user = null, err = '', busy = false;
-  let synced = false, pub = null, lastWrite = 0, pushing = false, pushT = 0, saveT = 0, startT = 0, syncMsg = '';
+  const DEF = 'images/avatar-default.png', BUILD = 'bb-2026-11-30-admin';
+  let impl = null, state = 'loading', mode = 'none', user = null, err = '', busy = false, explicit = false;
+  let synced = false, lastSubmit = 0, submitting = false, subT = 0, saveT = 0, startT = 0, syncMsg = '', prof = null, wallet = null, ban = null, review = false, inbox = [], hashP = null, resetSeen = 0;
   const ua = navigator.userAgent || '';
   const embedded = /Telegram|; wv\)|FBAN|FBAV|Instagram|Line\/|MiuiBrowser.*wv/i.test(ua);
   const $$ = s => document.querySelectorAll(s);
-  const t = k => BB.t(k);
+  const t = (k, v) => BB.t(k, v);
   const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const idCache = {};
-  const KEYS = ['wins', 'losses', 'trophies', 'level', 'best'];
-  const CAP = { wins: 1, losses: 3, trophies: 12, level: 1, best: 20000 };      // must match firestore.rules (per write)
-  const MIN_GAP = 61000;                                                          // rules: more than 60 s between writes
+  const MIN_GAP = 31000;                      // the server enforces its own minimum (20 s)
+  const FLAG = 'blockbon.mode', SIGNIN = 'blockbon.signin', DECL = 'blockbon.xfer.declined.';
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* ignore */ } } };
 
-  /* Player ID: deterministic from the Firebase UID (unique per Google account) → identical on every device, cannot be chosen by the player. */
+  /* Display-only fallback: the real Player ID is issued by the server (same derivation, so existing IDs do not change). */
   async function playerId(uid) {
     if (idCache[uid]) return idCache[uid];
     let b;
@@ -2624,31 +2752,81 @@ BB.Config = {
     return t('authFail') + (c ? ' (' + c + ')' : '');
   }
   const fb = (el, on) => { if (el) el.hidden = !on; };
-  const cloud = () => (state === 'in' && impl && impl.cloud) || null;
+  const cloud = () => (mode === 'google' && state === 'in' && impl && impl.cloud) || null;
   const clone = o => JSON.parse(JSON.stringify(o));
+  const num = v => Math.max(0, Math.floor(+v || 0));
 
-  /* ---- merge of the local copy and the cloud copy OF THE SAME ACCOUNT: lifetime numbers never go down, achievements are united,
-   *      the most recently changed copy wins for profile / hints / unfinished run ---- */
+  /* ---- merge of two copies OF THE SAME ACCOUNT (or guest → account on transfer): lifetime numbers never go down, achievements are
+   *      united, the most recently changed copy wins for profile / unfinished run ---- */
   function mergeAcc(a, b) {
-    if ((b.resetAt || 0) > (a.updatedAt || 0)) return clone(b);      // the cloud copy was RESET after this device last changed anything: the reset wins
+    if ((b.resetAt || 0) > (a.updatedAt || 0)) return clone(b);      // the other copy was RESET after this one last changed: the reset wins
     if ((a.resetAt || 0) > (b.updatedAt || 0)) return clone(a);
     const out = clone((a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b), pa = a.progress || {}, pb = b.progress || {}, po = out.progress = out.progress || {};
     ['best', 'total', 'trophies', 'maxLevel'].forEach(k => { po[k] = Math.max(+pa[k] || 0, +pb[k] || 0); });
     po.stats = po.stats || {}; const sa = pa.stats || {}, sb = pb.stats || {};
     new Set(Object.keys(sa).concat(Object.keys(sb))).forEach(k => { po.stats[k] = Math.max(+sa[k] || 0, +sb[k] || 0); });
     po.achievements = Object.assign({}, pb.achievements || {}, pa.achievements || {});
+    const ta = pa.tel || {}, tb = pb.tel || {}; po.tel = po.tel || {};
+    new Set(Object.keys(ta).concat(Object.keys(tb))).forEach(k => { po.tel[k] = k === 'minGap' ? (ta[k] && tb[k] ? Math.min(ta[k], tb[k]) : (ta[k] || tb[k] || 0)) : Math.max(+ta[k] || 0, +tb[k] || 0); });
+    const ha = a.hints || {}, hb = b.hints || {}; out.hints = out.hints || {};
+    out.hints.granted = Math.max(+ha.granted || 0, +hb.granted || 0); out.hints.spent = Math.max(+ha.spent || 0, +hb.spent || 0);
     out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
     return out;
   }
-  function target() {
-    const p = BB.Storage.data.progress, n = v => Math.max(0, Math.floor(+v || 0));
-    return { wins: n(p.stats.victories), losses: n(p.stats.losses), trophies: n(p.trophies), level: Math.min(10, Math.max(1, n(p.maxLevel))), best: Math.min(200000, n(p.best)) };
-  }
-  const rating = o => o.wins * 100 + o.trophies * 10 + o.level * 500;     // must match firestore.rules
-  const cleanName = s => (String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40)) || 'Player';
-  const okPhoto = s => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/.{0,250}$/.test(s || '');
 
-  /* ---- cloud sync (only for the signed-in UID) ---- */
+  /* Integrity fingerprint: SHA-256 of the source of the functions that make up the game rules and the MrBon virus. The server compares it
+   * with the list approved by an administrator. This only detects casual edits: a determined cheater can fake the value. */
+  function integrity() {
+    if (hashP) return hashP;
+    hashP = (async () => {
+      try {
+        const parts = [BB.Virus && BB.Virus.set, BB.Virus && BB.Virus.tick, BB.Virus && BB.Virus.startScheduler, BB.Challenges && BB.Challenges.fail, BB.Game && BB.Game.addScore, BB.Game && BB.Game.place, BB.Levels && BB.Levels.forScore].map(f => (typeof f === 'function' ? Function.prototype.toString.call(f) : '?')).join('\n#\n');
+        const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts)));
+        return Array.from(h.slice(0, 16)).map(x => x.toString(16).padStart(2, '0')).join('');
+      } catch (e) { return ''; }
+    })();
+    return hashP;
+  }
+  function payload() {
+    const d = BB.Storage.data, p = d.progress, st = p.stats;
+    return {
+      v: 1, build: BUILD, best: num(p.best), total: num(p.total), trophies: num(p.trophies), level: num(p.maxLevel), wins: num(st.victories), losses: num(st.losses),
+      games: num(st.games), placed: num(st.placed), lines: num(st.lines), playSeconds: num(st.playSeconds), checksPassed: num(st.checksPassed), checksFailed: num(st.checksFailed),
+      challengesWon: num(st.challengesWon), challengesLost: num(st.challengesLost), jumpscares: num(st.jumpscares), victories: num(st.victories),
+      tel: { placeN: num(p.tel.placeN), fastN: num(p.tel.fastN), dragN: num(p.tel.dragN), dragMs: num(p.tel.dragMs), minGap: num(p.tel.minGap), events: num(p.tel.events) },
+      resetAt: num(d.resetAt)
+    };
+  }
+  function applyWallet(w) {
+    if (!w || !Number.isFinite(+w.granted)) return;
+    wallet = { granted: num(w.granted) };
+    const h = BB.Storage.data.hints, g = num(w.granted);
+    if (g > (+h.granted || 0)) { const n = g - (+h.granted || 0); h.granted = g; BB.Storage.save(); try { BB.UI.toast(t('hintsGot', { n })); BB.Game.renderHintBtn(); } catch (e) { /* ignore */ } }
+  }
+  function applyProfile(p, seed) {
+    if (!p) return; prof = p;
+    const S = BB.Storage.data.profile;
+    if (!seed) {                                                           // the server copy is the source of truth for what other players see
+      if (p.displayName) S.name = p.displayName;
+      if (p.avatar && p.avatar.kind) { S.avatar = { kind: p.avatar.kind, id: p.avatar.id || '' }; if (p.avatar.kind !== 'custom') S.avatarData = ''; }
+    }
+    BB.Storage.flush();
+  }
+  function setBan(b) {
+    ban = b && b.active ? b : null;
+    if (ban) showBan();
+  }
+  function showBan() {
+    if (!ban) return;
+    BB.$('#ban-title').textContent = ban.type === 'perm' ? t('banPerm') : t('banTemp');
+    BB.$('#ban-reason').textContent = t('banReason', { r: ban.reason || '—' });
+    BB.$('#ban-until').textContent = ban.until ? t('banUntil', { d: new Date(ban.until).toLocaleString() }) : '';
+    BB.$('#ban-msg').textContent = ban.appealOpen ? t('appealSent') : '';
+    BB.$('#ban-send').disabled = !!ban.appealOpen; BB.$('#ban-appeal').hidden = !!ban.appealOpen; BB.$('#ban-send').hidden = !!ban.appealOpen;
+    BB.UI.overlay('ov-ban', true);
+  }
+
+  /* ---- cloud sync (Google accounts only) ---- */
   const Sync = {
     async start() {
       const c = cloud(); if (!c || !user) return; const uid = user.uid; clearTimeout(startT);
@@ -2659,69 +2837,151 @@ BB.Config = {
           if (remote && remote.progress && !BB.Game.active) { BB.Storage.adopt(mergeAcc(BB.Storage.exportAccount(), remote)); A.refreshUi(); }
         }
         BB.Storage.flush(); await c.saveSave(uid, JSON.stringify(BB.Storage.exportAccount()));
-        synced = true; syncMsg = ''; this.schedulePublic(0);
-      } catch (e) { synced = false; syncMsg = t('syncFail'); startT = setTimeout(() => Sync.start(), 20000); }
-      A.render();
+        synced = true; syncMsg = '';
+      } catch (e) { synced = false; syncMsg = t('syncFail'); startT = setTimeout(() => Sync.start(), 20000); A.render(); return; }
+      await this.boot(uid);
+      A.render(); A.offerTransfer();
     },
-    async saveNow() {
+    /* Server bootstrap: creates/returns the public profile, Player ID, wallet, ban state. Failure never blocks the game. */
+    async boot(uid) {
+      const c = cloud(); if (!c) return;
+      try {
+        const S = BB.Storage.data.profile;
+        const r = await c.call('bootstrap', { seedName: S.name !== 'Player' ? S.name : '', seedAvatar: S.avatar || null });
+        if (!user || user.uid !== uid) return;
+        user.playerId = r.playerId || user.playerId; user.isAdmin = !!r.admin;
+        applyProfile(r.profile, false); applyWallet(r.wallet); setBan(r.ban); review = !!r.review;
+        A.refreshUi(); Sync.loadInbox(); this.schedule(2000);
+      } catch (e) { /* server offline: local play continues, ranked sync is retried on the next save */ this.schedule(MIN_GAP); }
+    },
+    async loadInbox() {
+      const c = cloud(); if (!c || !user) return; const uid = user.uid;
+      try { const l = await c.inbox(uid); if (!user || user.uid !== uid) return; const fresh = l.filter(m => !m.read).length; const had = inbox.filter(m => !m.read).length; inbox = l; if (fresh > had && fresh) BB.UI.toast(t('msgNew')); A.renderInbox(); } catch (e) { /* ignore */ }
+    },
+    saveNow: async function () {
       const c = cloud(); if (!c || !user || !synced) return;
       try { BB.Storage.flush(); await c.saveSave(user.uid, JSON.stringify(BB.Storage.exportAccount())); syncMsg = ''; } catch (e) { syncMsg = t('syncFail'); }
     },
-    schedulePublic(ms) { clearTimeout(pushT); pushT = setTimeout(() => Sync.pushPublic(), Math.max(0, ms)); },
-    /* Ranking row: moves toward the local numbers in small steps (the same steps firestore.rules allows), never decreases. */
-    async pushPublic(force) {
-      const c = cloud(); if (!c || !user || !synced || pushing) return; pushing = true; const uid = user.uid;
+    schedule(ms) { clearTimeout(subT); subT = setTimeout(() => Sync.submit(), Math.max(0, ms)); },
+    /* Ranked progress: the browser only REPORTS its numbers; the server validates them, decides what is accepted and updates the public rows. */
+    async submit(force) {
+      const c = cloud(); if (!c || !user || !synced || submitting || ban && ban.type === 'perm') return; const uid = user.uid;
+      const wait = lastSubmit + MIN_GAP - Date.now();
+      if (wait > 0 && !force) { this.schedule(wait + 200); return; }
+      if (wait > 0 && force && wait > 25000) return;
+      submitting = true;
       try {
-        if (pub === null) pub = await c.getPublic(uid);
-        if (!user || user.uid !== uid || BB.Storage.uid !== uid) { pushing = false; return; }   // account changed while waiting: never write one account's numbers to another UID
-        const wait = lastWrite + MIN_GAP - Date.now();
-        if (wait > 0 && !force) { pushing = false; this.schedulePublic(wait + 300); return; }
-        const tg = target(), base = pub || { wins: 0, losses: 0, trophies: 0, level: 1, best: 0 }, next = {};
-        KEYS.forEach(k => { next[k] = Math.max(base[k], Math.min(tg[k], base[k] + CAP[k])); });
-        next.rating = rating(next); next.name = cleanName(user.name); next.photo = okPhoto(user.photo) ? user.photo : '';
-        const changed = !pub || ['wins', 'losses', 'trophies', 'level', 'best', 'name', 'photo'].some(k => pub[k] !== next[k]);
-        if (!user || user.uid !== uid || BB.Storage.uid !== uid) { pushing = false; return; }
-        if (changed) { await c.setPublic(uid, next); lastWrite = Date.now(); pub = next; }
-        if (KEYS.some(k => next[k] < tg[k])) this.schedulePublic(MIN_GAP + 500);
-      } catch (e) { pub = null; if (user && user.uid === uid) this.schedulePublic(20000); }
-      pushing = false;
+        const body = payload(); body.integrity = await integrity();
+        if (!user || user.uid !== uid || BB.Storage.uid !== uid) { submitting = false; return; }    // account changed while waiting: never send one account's numbers as another
+        const r = await c.call('submitProgress', body); lastSubmit = Date.now();
+        if (!user || user.uid !== uid) { submitting = false; return; }
+        review = r.status === 'review'; if (r.wallet) applyWallet(r.wallet); if (r.ban) setBan(r.ban);
+        if (r.retryAfter) this.schedule(r.retryAfter * 1000 + 500);
+        A.render();
+      } catch (e) {
+        if (e && /permission-denied|failed-precondition/.test(e.code || '') && e.details && e.details.ban) setBan(e.details.ban);
+        else if (user && user.uid === uid) this.schedule(MIN_GAP * 2);
+      }
+      submitting = false;
     },
     async flush() {
       if (!A.authed || !synced) return;
-      await Promise.race([Promise.all([this.saveNow(), this.pushPublic(true)]), new Promise(r => setTimeout(r, 4000))]);
+      await Promise.race([Promise.all([this.saveNow(), this.submit(true)]), new Promise(r => setTimeout(r, 4000))]);
     },
-    reset() { synced = false; pub = null; lastWrite = 0; pushing = false; clearTimeout(pushT); clearTimeout(saveT); clearTimeout(startT); syncMsg = ''; }
+    reset() { synced = false; lastSubmit = 0; submitting = false; clearTimeout(subT); clearTimeout(saveT); clearTimeout(startT); syncMsg = ''; prof = null; wallet = null; ban = null; review = false; inbox = []; }
   };
 
   const A = BB.Auth = {
-    get user() { return user; }, get state() { return state; }, embedded, Sync,
-    get authed() { return state === 'in' && !!user && BB.Storage.uid === user.uid; },
+    get user() { return user; }, get state() { return state; }, get mode() { return mode; }, get isGuest() { return mode === 'guest'; },
+    get google() { return mode === 'google' && state === 'in'; }, get profile() { return prof; }, get banned() { return !!ban; }, get review() { return review; },
+    embedded, Sync, BUILD,
+    get authed() { return mode === 'guest' ? BB.Storage.uid === BB.Storage.GUID : (mode === 'google' && state === 'in' && !!user && BB.Storage.uid === user.uid); },
+    /* Gameplay is blocked while a ban is active (the ban dialog is shown instead). */
+    blocked() { if (ban) { showBan(); return true; } return false; },
     photo() { return user && user.photo || ''; },
-    cloud, playerIdFor: playerId, mergeAcc,
+    cloud, playerIdFor: playerId, mergeAcc, payload, applyProfile, applyWallet,
     attach(i) { impl = i; this.render(); },
 
     refreshUi() {
       try { BB.setLang(BB.Storage.data.settings.lang); BB.Settings.apply(); BB.Profile.refresh(); } catch (e) { /* UI not ready yet */ }
     },
+
+    /* ----- guest ----- */
+    enterGuest(resume) {
+      if (mode === 'google') return;
+      Sync.reset(); mode = 'guest'; user = null; ls.set(FLAG, 'guest');
+      BB.Storage.setGuest(); this.refreshUi();
+      if (!resume || BB.UI.current === 'login') BB.UI.show('lobby');
+      this.render();
+    },
+    exitGuest() {
+      if (mode !== 'guest') return;
+      try { BB.Storage.flush(); } catch (e) { /* ignore */ }
+      if (BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } }
+      mode = 'none'; ls.del(FLAG); BB.Storage.clearUser(); this.refreshUi(); BB.UI.show('login'); this.render();
+    },
+    wipeGuest() {
+      if (mode === 'guest') { if (BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } } BB.Storage.clearUser(); }
+      BB.Storage.dropGuest(); if (mode === 'guest') { mode = 'none'; ls.del(FLAG); this.refreshUi(); BB.UI.show('login'); }
+      this.render(); BB.UI.toast(t('saved'));
+    },
+
+    /* ----- guest → Google transfer (only after the player confirms) ----- */
+    guestSave() { const g = BB.Storage.readGuest(); const p = g && g.progress; return p && (p.best > 0 || p.total > 0 || p.trophies > 0 || (p.stats && p.stats.games > 0)) ? g : null; },
+    offerTransfer(manual) {
+      if (!this.google || !user || BB.Game.active) return; const g = this.guestSave(); if (!g) return;
+      if (!manual && ls.get(DECL + user.uid) === String(g.updatedAt || 1)) return;
+      BB.$('#xfer-text').textContent = t('xferText', { b: g.progress.best | 0, t: g.progress.trophies | 0 }); BB.UI.overlay('ov-transfer', true);
+    },
+    async doTransfer() {
+      BB.UI.overlay('ov-transfer', false);
+      if (!this.google || !user || BB.Storage.uid !== user.uid) return;
+      const g = BB.Storage.readGuest(); if (!g || !g.progress) return;
+      g.resetAt = 0; g.updatedAt = Date.now();
+      BB.Storage.flush(); const mine = BB.Storage.exportAccount(), keep = mine.profile;
+      const merged = mergeAcc(mine, g); merged.profile = keep; merged.updatedAt = Date.now();
+      BB.Storage.adopt(merged); BB.Storage.dropGuest(); ls.del(DECL + user.uid);
+      await Sync.saveNow(); Sync.schedule(1000); this.refreshUi(); this.render(); BB.UI.toast(t('xferDone'));
+    },
+    declineTransfer() { BB.UI.overlay('ov-transfer', false); const g = BB.Storage.readGuest(); if (user && g) ls.set(DECL + user.uid, String(g.updatedAt || 1)); },
+
+    /* ----- Firebase callbacks ----- */
     _onUser(u) {
-      if (!u) {                                                                // signed out (or never signed in): lock everything
-        const wasIn = !!user; user = null; state = 'out'; err = err; Sync.reset();
-        if (wasIn && BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } }
-        BB.Storage.clearUser(); this.refreshUi(); BB.UI.show('login'); this.render(); return;
+      if (mode === 'guest' && !(explicit || ss.get(SIGNIN))) {                    // a guest chose NOT to use an account: ignore (and drop) any leftover Google session
+        if (u && impl && impl.signOut) { try { impl.signOut(); } catch (e) { /* ignore */ } }
+        state = 'out'; this.render(); return;
       }
-      if (user && user.uid === u.uid) { user.name = u.name || user.name; user.photo = u.photo || user.photo; this.render(); return; }   // token refresh
+      if (!u) {
+        if (mode === 'guest') return;
+        const wasIn = !!user; user = null; state = 'out'; mode = 'none'; Sync.reset();
+        if (wasIn && BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } }
+        BB.Storage.clearUser(); this.refreshUi(); BB.UI.overlay('ov-ban', false); BB.UI.show('login'); this.render(); return;
+      }
+      if (user && user.uid === u.uid && mode === 'google') { user.name = u.name || user.name; user.photo = u.photo || user.photo; this.render(); return; }   // token refresh
+      if (mode === 'guest') { try { BB.Storage.flush(); } catch (e) { /* ignore */ } if (BB.Game.active) { try { BB.Game.exit(); } catch (e) { /* ignore */ } } }
+      explicit = false; ss.del(SIGNIN); ls.del(FLAG);
       Sync.reset(); user = { uid: u.uid, name: u.name || u.email || 'Player', email: u.email || '', photo: u.photo || '', playerId: '' };
-      state = 'in'; err = '';
-      BB.Storage.setUser(u.uid);                                               // THIS account's own data only; everything else is dropped from memory
+      state = 'in'; mode = 'google'; err = '';
+      BB.Storage.setUser(u.uid);                                                  // THIS account's own data only; everything else is dropped from memory
       this.refreshUi(); BB.UI.show('lobby'); this.render();
-      playerId(u.uid).then(id => { if (user && user.uid === u.uid) { user.playerId = id; this.render(); } });
+      playerId(u.uid).then(id => { if (user && user.uid === u.uid && !user.playerId) { user.playerId = id; this.render(); } });
       Sync.start();
     },
     _fail(e) { err = describe(e); this.render(); },
-    _unavailable() { impl = null; state = 'unavailable'; BB.Storage.clearUser(); BB.UI.show('login'); this.render(); },
+    _unavailable() { impl = null; state = 'unavailable'; if (mode !== 'guest') { mode = 'none'; BB.Storage.clearUser(); BB.UI.show('login'); } this.render(); },
 
     init() {
       $$('.js-google').forEach(b => b.addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signIn(); }));
+      const on = (id, fn) => { const e = BB.$(id); if (e) e.addEventListener('click', () => { try { BB.Audio.play('click'); } catch (x) { /* ignore */ } fn(); }); };
+      on('#btn-guest', () => this.enterGuest(false));
+      on('#btn-guest-exit', () => this.exitGuest());
+      on('#btn-guest-wipe', () => BB.UI.overlay('ov-wipe', true));
+      on('#wp-no', () => BB.UI.overlay('ov-wipe', false));
+      on('#wp-yes', () => { BB.UI.overlay('ov-wipe', false); this.wipeGuest(); });
+      on('#xf-yes', () => this.doTransfer()); on('#xf-no', () => this.declineTransfer());
+      on('#btn-transfer', () => this.offerTransfer(true));
+      on('#ban-close', () => BB.UI.overlay('ov-ban', false));
+      on('#ban-send', () => this.appeal());
       BB.$('#btn-retry').addEventListener('click', () => location.reload());
       BB.$('#btn-signout').addEventListener('click', () => { try { BB.Audio.play('click'); } catch (e) { /* ignore */ } this.signOut(); });
       BB.$('#btn-copy-id').addEventListener('click', () => {
@@ -2729,40 +2989,76 @@ BB.Config = {
         const done = () => BB.UI.toast(t('authCopied'));
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(user.playerId).then(done, () => { /* clipboard blocked */ }); else done();
       });
+      ['chk-hidden', 'chk-pid'].forEach(id => BB.$('#' + id).addEventListener('change', () => this.savePrivacy()));
       ['lobby-avatar', 'p-avatar', 'a-pic'].forEach(id => { const im = BB.$('#' + id); if (im) im.addEventListener('error', () => { if (im.getAttribute('src') !== DEF) im.src = DEF; }); });
-      BB.Storage.onSave(() => {                                                // every change of the signed-in account is queued for the cloud
-        if (!A.authed) return;
-        if (!synced) { return; }
-        clearTimeout(saveT); saveT = setTimeout(() => Sync.saveNow(), 5000); Sync.schedulePublic(MIN_GAP);
+      BB.Storage.onSave(() => {                                                   // every change of a signed-in account is queued for the cloud
+        if (!A.authed || mode !== 'google' || !synced) return;
+        clearTimeout(saveT); saveT = setTimeout(() => Sync.saveNow(), 5000); Sync.schedule(MIN_GAP);
       });
+      if (ls.get(FLAG) === 'guest') this.enterGuest(true);                        // returning guest: straight to the lobby, no network needed
       this.render();
     },
     async signIn() {
-      if (busy || state === 'in') return;
+      if (busy || (mode === 'google' && state === 'in')) return;
       if (!impl) { BB.UI.toast(state === 'loading' ? t('authWait') : t('authUnavail')); return; }
-      busy = true; err = ''; this.render();
-      try { await impl.signIn(); } catch (e) { err = describe(e); }
+      busy = true; err = ''; explicit = true; ss.set(SIGNIN, '1'); this.render();
+      try { await impl.signIn(); } catch (e) { err = describe(e); explicit = false; ss.del(SIGNIN); }
       busy = false; this.render();
     },
     async signOut() {
+      if (mode === 'guest') { this.exitGuest(); return; }
       if (!impl) return;
       try { await Sync.flush(); } catch (e) { /* best effort: local copy is already saved */ }
       try { await impl.signOut(); BB.UI.toast(t('authOutDone')); } catch (e) { err = t('authFail'); }
       this.render();
     },
-    async afterReset() { if (!A.authed) return; BB.Storage.flush(); await Sync.saveNow(); },
+    async afterReset() { if (!A.authed) return; BB.Storage.flush(); if (mode === 'google') { await Sync.saveNow(); Sync.schedule(1500); } },
+
+    /* ----- privacy / profile (server-side; the browser only asks) ----- */
+    async savePrivacy() {
+      const c = cloud(); if (!c || !prof) return;
+      const hidden = BB.$('#chk-hidden').checked, showPlayerId = BB.$('#chk-pid').checked;
+      try { const r = await c.call('updateProfile', { hidden, showPlayerId }); applyProfile(r.profile, true); BB.UI.toast(t('saved')); } catch (e) { BB.UI.toast(t('syncFail')); }
+      this.render();
+    },
+    async pushProfile(fields) {                                                  // name / avatar choice
+      const c = cloud(); if (!c) return;
+      try { const r = await c.call('updateProfile', fields); applyProfile(r.profile, true); } catch (e) { /* retried on the next bootstrap */ }
+      this.render();
+    },
+    async appeal() {
+      const c = cloud(); const txt = BB.$('#ban-appeal').value.trim(); if (!c || txt.length < 5) return;
+      try { await c.call('submitAppeal', { text: txt }); if (ban) ban.appealOpen = true; BB.$('#ban-msg').textContent = t('appealSent'); BB.$('#ban-send').hidden = true; BB.$('#ban-appeal').hidden = true; }
+      catch (e) { BB.$('#ban-msg').textContent = t('appealFail'); }
+    },
+    renderInbox() {
+      const box = BB.$('#inbox-box'), ul = BB.$('#inbox-list'); if (!box) return;
+      box.hidden = !(mode === 'google' && inbox.length); ul.textContent = '';
+      inbox.forEach(m => { const li = document.createElement('li'); li.className = m.read ? '' : 'unread'; li.textContent = String(m.text || ''); const sm = document.createElement('small'); sm.textContent = m.at ? new Date(m.at).toLocaleString() : ''; li.appendChild(sm); ul.appendChild(li); });
+    },
+    async markInboxRead() {
+      const c = cloud(); if (!c || !user) return;
+      for (const m of inbox) if (!m.read) { try { await c.markRead(user.uid, m.id); m.read = true; } catch (e) { /* ignore */ } }
+      this.renderInbox();
+    },
 
     render() {
-      const inn = state === 'in';
+      const g = mode === 'google' && state === 'in', gu = mode === 'guest';
       $$('.js-google').forEach(b => { b.disabled = busy || state === 'loading' || state === 'unavailable'; });
       $$('.js-google-label').forEach(s => { s.textContent = state === 'loading' ? t('authLoading') : t('authIn'); });
-      fb(BB.$('#btn-retry'), state === 'unavailable'); fb(BB.$('#auth-in'), inn);
+      fb(BB.$('#btn-retry'), state === 'unavailable'); fb(BB.$('#auth-in'), g); fb(BB.$('#priv-box'), g); fb(BB.$('#guest-box'), gu);
+      fb(BB.$('#xfer-box'), g && !!this.guestSave());
       const lm = BB.$('#login-msg'); if (lm) lm.textContent = state === 'loading' ? t('loginLoading') : state === 'unavailable' ? t('authUnavail') : t('loginRequired');
       const hint = BB.$('#auth-hint'), note = BB.$('#auth-note');
       const msg = err;
-      if (hint) { hint.innerHTML = ''; const show = !inn && (msg || (embedded && state !== 'unavailable')); hint.hidden = !show; if (show) { hint.append(document.createTextNode(msg || t('authWebview'))); if (!msg && embedded) { const a = document.createElement('a'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; a.textContent = ' ' + t('authOpenChrome'); hint.append(a); } } }
-      if (note) note.textContent = inn ? syncMsg : '';
-      if (inn) { BB.$('#a-name').textContent = user.name; BB.$('#a-mail').textContent = user.email; BB.$('#a-id').textContent = user.playerId || '…'; const p = BB.$('#a-pic'); const s = user.photo || DEF; if (p.getAttribute('src') !== s) p.src = s; }
+      if (hint) { hint.innerHTML = ''; const show = !g && (msg || (embedded && state !== 'unavailable')); hint.hidden = !show; if (show) { hint.append(document.createTextNode(msg || t('authWebview'))); if (!msg && embedded) { const a = document.createElement('a'); a.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; a.textContent = ' ' + t('authOpenChrome'); hint.append(a); } } }
+      if (note) note.textContent = g ? (review ? t('review') : syncMsg) : '';
+      if (g) {
+        BB.$('#a-name').textContent = user.name; BB.$('#a-mail').textContent = user.email; BB.$('#a-id').textContent = user.playerId || '…';
+        const p = BB.$('#a-pic'); const s = user.photo || DEF; if (p.getAttribute('src') !== s) p.src = s;
+        if (prof) { BB.$('#chk-hidden').checked = !!prof.hidden; BB.$('#chk-pid').checked = prof.showPlayerId !== false; }
+      }
+      this.renderInbox();
       try { BB.Profile.refresh(); } catch (e) { /* profile not ready yet */ }
     }
   };
@@ -2770,11 +3066,111 @@ BB.Config = {
 
 </script>
 <script>
-/* ===== MODULE: leaderboard ===== Real players from Firestore players/{uid}; four rankings; Player ID is computed from the document id (the UID). */
+/* ===== MODULE: avatars ===== Default avatars (generated), MrBon avatars (existing images), Google photo, custom upload.
+ * Upload: the browser re-encodes the picked image to a small square JPEG (this also rejects non-images and strips metadata) and,
+ * for Google accounts, uploads it to Firebase Storage; the server then re-validates it (type, size) before it becomes public. */
 (function (BB) {
   'use strict';
-  let tab = 'wins', seq = 0;
-  const KEYS = ['wins', 'trophies', 'level', 'rating'];
+  const DEF = 'images/avatar-default.png';
+  const PRE = [['#2f8cff', '#0e3a95', 0], ['#19c3a3', '#0b5e57', 1], ['#f2b134', '#8a5a05', 2], ['#a05cff', '#40208a', 3], ['#ff6b8a', '#8a1f3a', 4], ['#5ee06a', '#1f6a28', 5], ['#ff8a3c', '#8a3a05', 6], ['#8aa4c8', '#2c3c58', 7]];
+  const MRBON = [['virus', 'images/mrbon-virus-head.png'], ['logo', 'images/mrbon-logo.png'], ['star', 'images/star.png'], ['studio', 'images/studio-logo.png']];
+  const SHAPES = ['<rect x="30" y="30" width="36" height="36" rx="5"/>', '<path d="M48 26 70 68H26z"/>', '<circle cx="48" cy="48" r="20"/>', '<rect x="24" y="24" width="20" height="20"/><rect x="52" y="24" width="20" height="20"/><rect x="24" y="52" width="20" height="20"/>',
+    '<path d="M48 24 72 48 48 72 24 48z"/>', '<path d="M40 24h16v16h16v16H56v16H40V56H24V40h16z"/>', '<path d="M26 70V50h20V30h24v40z"/>', '<circle cx="48" cy="48" r="20" fill="none" stroke="#fff" stroke-width="9"/>'];
+  const svg = i => { const [a, b] = PRE[i]; return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><g fill="#fff" opacity=".92">' + SHAPES[i] + '</g></svg>'); };
+  const MAX_IN = 5 * 1024 * 1024;
+
+  /* kind: default | preset | mrbon | google | custom. ctx: { photo, data } supplies the Google photo / custom image of the owner. */
+  const url = (av, ctx) => {
+    av = av || {}; ctx = ctx || {};
+    if (av.kind === 'preset') { const i = (+av.id | 0) - 1; if (i >= 0 && i < PRE.length) return svg(i); }
+    if (av.kind === 'mrbon') { const m = MRBON.find(x => x[0] === av.id); if (m) return m[1]; }
+    if (av.kind === 'custom' && (ctx.data || ctx.url)) return ctx.data || ctx.url;
+    if (av.kind === 'google' && ctx.photo) return ctx.photo;
+    return ctx.photo || DEF;
+  };
+
+  function toJpeg(file) {                                                       // → Blob (≤256×256 JPEG) + data URL
+    return new Promise((res, rej) => {
+      if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_IN || !file.size) { rej(new Error('type')); return; }
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        try {
+          const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h || w > 12000 || h > 12000) throw new Error('size');
+          const s = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 256;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 256, 256);
+          const data = c.toDataURL('image/jpeg', 0.85);
+          c.toBlob(b => { URL.revokeObjectURL(u); b && b.size < 200000 ? res({ blob: b, data }) : rej(new Error('size')); }, 'image/jpeg', 0.85);
+        } catch (e) { URL.revokeObjectURL(u); rej(e); }
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+      im.src = u;
+    });
+  }
+
+  const V = BB.Avatars = {
+    DEF, url, presets: PRE.length, mrbon: MRBON.map(m => m[0]),
+    /* the signed-in player's own avatar */
+    mine() {
+      const P = BB.Storage.data.profile, A = BB.Auth, pr = A && A.profile;
+      return url(P.avatar, { photo: A && A.photo && A.photo(), data: P.avatarData, url: pr && pr.avatar && pr.avatar.url });
+    },
+    init() {
+      const grid = BB.$('#av-grid'), note = BB.$('#av-note');
+      const add = (kind, id, src, label) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.kind = kind; b.dataset.id = id; b.setAttribute('aria-label', label); const im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = src; b.appendChild(im); grid.appendChild(b); };
+      add('default', '', DEF, 'default');
+      for (let i = 0; i < PRE.length; i++) add('preset', String(i + 1), svg(i), 'avatar ' + (i + 1));
+      MRBON.forEach(m => add('mrbon', m[0], m[1], 'MrBon ' + m[0]));
+      grid.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('button[data-kind]'); if (!b) return;
+        try { BB.Audio.play('click'); } catch (x) { /* ignore */ }
+        let kind = b.dataset.kind;
+        if (kind === 'default' && BB.Auth.google && BB.Auth.photo()) kind = 'google';      // "default" = the Google photo for Google accounts
+        V.choose({ kind, id: b.dataset.id });
+      });
+      BB.$('#btn-av-upload').addEventListener('click', () => BB.$('#av-file').click());
+      BB.$('#btn-av-remove').addEventListener('click', () => V.removeCustom());
+      BB.$('#av-file').addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        try { const r = await toJpeg(f); await V.setCustom(r); note.textContent = BB.t('avSaved'); }
+        catch (x) { note.textContent = BB.t('avBad'); }
+      });
+    },
+    choose(av) {
+      const P = BB.Storage.data.profile; P.avatar = { kind: av.kind, id: av.id || '' }; if (av.kind !== 'custom') P.avatarData = '';
+      BB.Storage.save(); BB.Profile.refresh(); this.mark();
+      if (BB.Auth.google) BB.Auth.pushProfile({ avatar: P.avatar });
+    },
+    async setCustom(r) {
+      const P = BB.Storage.data.profile, A = BB.Auth;
+      if (A.google) {                                                            // public copy only after the server validated the upload
+        const c = A.cloud(); if (!c) throw new Error('offline');
+        await c.upload(A.user.uid, r.blob); const out = await c.call('commitAvatar', {}); A.applyProfile(out.profile, true);
+      }
+      P.avatar = { kind: 'custom', id: '' }; P.avatarData = r.data; BB.Storage.save(); BB.Profile.refresh(); this.mark();
+    },
+    async removeCustom() {
+      const P = BB.Storage.data.profile, A = BB.Auth;
+      if (A.google) { const c = A.cloud(); if (c) { try { await c.call('removeAvatar', {}); } catch (e) { /* retried via profile sync */ } } }
+      P.avatarData = ''; if (P.avatar.kind === 'custom') P.avatar = { kind: A.google && A.photo() ? 'google' : 'default', id: '' };
+      BB.Storage.save(); BB.Profile.refresh(); this.mark();
+      if (A.google) A.pushProfile({ avatar: P.avatar });
+    },
+    mark() {
+      const P = BB.Storage.data.profile, k = P.avatar.kind === 'google' ? 'default' : P.avatar.kind;
+      BB.$$('#av-grid button').forEach(b => b.classList.toggle('on', b.dataset.kind === k && (b.dataset.id || '') === (k === 'preset' || k === 'mrbon' ? P.avatar.id : '')));
+      BB.$('#btn-av-remove').hidden = !P.avatarData && !(BB.Auth.profile && BB.Auth.profile.avatar && BB.Auth.profile.avatar.kind === 'custom');
+    }
+  };
+})(window.BB = window.BB || {});
+
+</script>
+<script>
+/* ===== MODULE: leaderboard ===== Public rows come from Firestore `leaderboard/{publicId}` (written only by Cloud Functions, never by the browser).
+ * Rows hold NO email and NO account UID; hidden players have no row. The "daily" tab is served by the getDailyInfo function (server clock). */
+(function (BB) {
+  'use strict';
+  let tab = 'wins', seq = 0, tick = 0;
+  const DEF = 'images/avatar-default.png';
   const L = BB.Leaderboard = {
     init() {
       BB.$('#lb-tabs').addEventListener('click', e => {
@@ -2785,35 +3181,57 @@ BB.Config = {
       BB.$('#lb-refresh').addEventListener('click', () => { try { BB.Audio.play('click'); } catch (x) { /* ignore */ } this.load(); });
     },
     open() { this.load(); },
+    row(r, i, me, extra) {
+      const li = document.createElement('li'); li.className = 'lb-row' + (me ? ' me' : '');
+      const rank = document.createElement('span'); rank.className = 'lb-rank'; rank.textContent = r.rank || i + 1;
+      const img = document.createElement('img'); img.className = 'avatar'; img.alt = ''; img.referrerPolicy = 'no-referrer'; img.draggable = false;
+      img.src = BB.Avatars.url(r.avatar, { photo: r.photo, url: r.avatarUrl }) || DEF; img.addEventListener('error', () => { img.src = DEF; });
+      const who = document.createElement('div'); who.className = 'lb-who';
+      const nm = document.createElement('b'); nm.textContent = (r.name || 'Player') + (me ? ' (' + BB.t('lbYou') + ')' : '');
+      who.appendChild(nm);
+      if (r.playerId) { const pid = document.createElement('small'); pid.textContent = r.playerId; who.appendChild(pid); }
+      const stats = document.createElement('div'); stats.className = 'lb-stats';
+      extra.forEach(([txt, hot]) => { const s = document.createElement('span'); s.textContent = txt; if (hot) s.className = hot; stats.appendChild(s); });
+      who.appendChild(stats); li.append(rank, img, who); return li;
+    },
     async load() {
-      const my = ++seq, list = BB.$('#lb-list'), st = BB.$('#lb-status');
-      list.textContent = ''; st.textContent = BB.t('lbLoading');
-      const c = BB.Auth.cloud(); if (!c || !BB.Auth.authed) { st.textContent = BB.t('lbFail'); return; }
+      const my = ++seq, list = BB.$('#lb-list'), st = BB.$('#lb-status'), dn = BB.$('#lb-daily'); clearInterval(tick);
+      list.textContent = ''; dn.hidden = true; st.textContent = BB.t('lbLoading');
+      const A = BB.Auth, c = A.cloud();
+      if (!A.authed || A.isGuest) { st.textContent = BB.t('lbSignIn'); return; }          // guests never touch the public leaderboard
+      if (!c) { st.textContent = BB.t('lbFail'); return; }
+      const mine = A.profile && A.profile.pubId;
       try {
-        const rows = await c.top(tab, 50); if (my !== seq) return;
+        if (tab === 'daily') return await this.loadDaily(my, c, mine);
+        const rows = await c.board(tab, 50); if (my !== seq) return;
+        if (A.profile && A.profile.hidden) { dn.hidden = false; dn.textContent = BB.t('lbHiddenNote'); }
         if (!rows.length) { st.textContent = BB.t('lbEmpty'); return; }
-        const ids = await Promise.all(rows.map(r => BB.Auth.playerIdFor(r.uid))); if (my !== seq) return;
         st.textContent = '';
-        const me = BB.Auth.user && BB.Auth.user.uid;
-        rows.forEach((r, i) => {
-          const li = document.createElement('li'); li.className = 'lb-row' + (r.uid === me ? ' me' : '');
-          const rank = document.createElement('span'); rank.className = 'lb-rank'; rank.textContent = i + 1;
-          const img = document.createElement('img'); img.className = 'avatar'; img.alt = ''; img.referrerPolicy = 'no-referrer'; img.draggable = false;
-          img.src = r.photo || 'images/avatar-default.png'; img.addEventListener('error', () => { img.src = 'images/avatar-default.png'; });
-          const who = document.createElement('div'); who.className = 'lb-who';
-          const nm = document.createElement('b'); nm.textContent = (r.name || 'Player') + (r.uid === me ? ' (' + BB.t('lbYou') + ')' : '');
-          const pid = document.createElement('small'); pid.textContent = ids[i];
-          const stats = document.createElement('div'); stats.className = 'lb-stats';
-          [['lbWinsS', r.wins, 'wins'], ['lbTroS', r.trophies, 'trophies'], ['lbLvlS', r.level, 'level']].forEach(([lab, val, key]) => {
-            const s = document.createElement('span'); s.textContent = BB.t(lab) + ' ' + (val | 0); if (key === tab) s.className = 'hot'; stats.appendChild(s);
-          });
-          if (tab === 'rating') { const s = document.createElement('span'); s.className = 'hot'; s.textContent = BB.t('lbRatS') + ' ' + (r.rating | 0); stats.appendChild(s); }
-          who.append(nm, pid, stats); li.append(rank, img, who); list.appendChild(li);
-        });
+        rows.forEach((r, i) => list.appendChild(this.row(r, i, r.pubId === mine, [[BB.t('lbWinsS') + ' ' + (r.wins | 0), tab === 'wins' ? 'hot' : ''], [BB.t('lbTroS') + ' ' + (r.trophies | 0), tab === 'trophies' ? 'hot' : ''], [BB.t('lbLvlS') + ' ' + (r.level | 0), tab === 'level' ? 'hot' : ''], ...(tab === 'rating' ? [[BB.t('lbRatS') + ' ' + (r.rating | 0), 'hot']] : [])])));
       } catch (e) { if (my === seq) st.textContent = BB.t('lbFail'); }
+    },
+    async loadDaily(my, c, mine) {
+      const st = BB.$('#lb-status'), list = BB.$('#lb-list'), dn = BB.$('#lb-daily');
+      const d = await c.call('getDailyInfo', {}); if (my !== seq) return;
+      const off = (d.serverNow || Date.now()) - Date.now();
+      const left = () => { const ms = Math.max(0, d.endsAt - (Date.now() + off)), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+      const head = () => {
+        let t = BB.t('dayEnds') + ' ' + left() + ' · ' + BB.t('dayRewards');
+        if (d.me) t += ' · ' + BB.t('dayScore') + ': ' + (d.me.score | 0) + (d.me.rank ? ' (#' + d.me.rank + ')' : '');
+        if (d.hidden) t += ' · ' + BB.t('lbHiddenNote');
+        if (d.last && d.last.reward) t += ' · ' + BB.t('dayLast') + ': ' + BB.t('dayRewarded', { n: d.last.reward });
+        dn.textContent = t;
+      };
+      dn.hidden = false; head(); tick = setInterval(head, 1000);
+      if (d.wallet) BB.Auth.Sync.submit && applyWallet(d.wallet);
+      if (!d.top || !d.top.length) { st.textContent = BB.t('dayNone'); return; }
+      st.textContent = '';
+      d.top.forEach((r, i) => list.appendChild(this.row(r, i, r.pubId === mine, [[BB.t('dayScore') + ' ' + (r.score | 0), 'hot']].concat(r.rank <= 3 ? [[BB.t('dayRewarded', { n: [20, 10, 5][r.rank - 1] }), 'lb-reward']] : []))));
     }
   };
+  function applyWallet(w) { try { BB.Auth.applyWallet(w); } catch (e) { /* ignore */ } }
 })(window.BB = window.BB || {});
+
 </script>
 
 <script>
@@ -2842,7 +3260,7 @@ BB.Config = {
       document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
       step('open ' + name, () => {
         if (name === 'settings') BB.Settings.refreshStatus();
-        if (name === 'profile') { BB.Profile.refresh(); BB.Cloud.render(); }
+        if (name === 'profile') { BB.Profile.refresh(); BB.Cloud.render(); BB.Avatars.mark(); BB.Auth.markInboxRead(); }
         if (name === 'leaderboard') BB.Leaderboard.open();
         if (name === 'game') requestAnimationFrame(() => step('game layout', () => BB.Game.layout()));
       });
@@ -2880,6 +3298,7 @@ BB.Config = {
     step('profile', () => BB.Profile.init());
     step('cloud', () => BB.Cloud.init());
     step('auth', () => BB.Auth.init());
+    step('avatars', () => BB.Avatars.init());
     step('leaderboard', () => BB.Leaderboard.init());
     step('game', () => BB.Game.init());
     step('background', () => BB.Background.init());
@@ -2951,20 +3370,26 @@ const firebaseConfig = {
   appId: "1:896471154713:web:fb519163146e69f3be6a88",
   measurementId: "G-ZQBX2LY2PS"
 };
+/* The web config above is public by design (it identifies the project, it is not a secret). Access is enforced by Firebase Authentication,
+ * firestore.rules, storage.rules and Cloud Functions. No server credentials or admin keys exist in this file. */
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const REGION = 'europe-west1';
 const BB = window.BB;
 try {
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000));
-  const [appMod, authMod, fsMod] = await Promise.race([Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]), timeout]);
+  const [appMod, authMod, fsMod, fnMod, stMod] = await Promise.race([Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js'), import(SDK + 'firebase-functions.js'), import(SDK + 'firebase-storage.js')]), timeout]);
   const { initializeApp } = appMod;
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } = authMod;
-  const { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, query, orderBy, limit, getDocs } = fsMod;
+  const { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, orderBy, limit, getDocs } = fsMod;
+  const { getFunctions, httpsCallable } = fnMod;
+  const { getStorage, ref, uploadBytes } = stMod;
   const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);                       // default persistence = IndexedDB/localStorage → the session is restored when the player returns
+  const auth = getAuth(app);                       // Firebase Authentication owns the Google session (no cookies / tokens handled by this game)
   auth.languageCode = (BB && BB.lang) || 'ru';
-  const db = getFirestore(app);
+  const db = getFirestore(app), fns = getFunctions(app, REGION), storage = getStorage(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  const ms = t => (t && t.toMillis ? t.toMillis() : (+t || 0));
   BB.Auth.attach({
     async signIn() {
       try { await signInWithPopup(auth, provider); }
@@ -2974,13 +3399,15 @@ try {
       }
     },
     signOut() { return signOut(auth); },
-    /* Firestore access. Every call is checked again on Google's servers by firestore.rules. */
+    /* Every call is checked again on Google's servers by firestore.rules / storage.rules / the Cloud Functions. */
     cloud: {
       async loadSave(uid) { const s = await getDoc(doc(db, 'users', uid)); return s.exists() ? s.data() : null; },
       saveSave(uid, json) { return setDoc(doc(db, 'users', uid), { save: json, updatedAt: serverTimestamp() }); },
-      async getPublic(uid) { const s = await getDoc(doc(db, 'players', uid)); return s.exists() ? s.data() : null; },
-      setPublic(uid, d) { return setDoc(doc(db, 'players', uid), Object.assign({}, d, { updatedAt: serverTimestamp() })); },
-      async top(field, n) { const r = await getDocs(query(collection(db, 'players'), orderBy(field, 'desc'), limit(n))); return r.docs.map(d => Object.assign({ uid: d.id }, d.data())); }
+      async call(name, data) { const r = await httpsCallable(fns, name)(data || {}); return r.data; },
+      async board(field, n) { const r = await getDocs(query(collection(db, 'leaderboard'), orderBy(field, 'desc'), limit(n))); return r.docs.map(d => Object.assign({ pubId: d.id }, d.data())); },
+      async inbox(uid) { const r = await getDocs(query(collection(db, 'inbox', uid, 'messages'), orderBy('createdAt', 'desc'), limit(20))); return r.docs.map(d => { const v = d.data(); return { id: d.id, text: v.text, read: !!v.read, at: ms(v.createdAt) }; }); },
+      markRead(uid, id) { return updateDoc(doc(db, 'inbox', uid, 'messages', id), { read: true }); },
+      upload(uid, blob) { return uploadBytes(ref(storage, 'uploads/' + uid + '/avatar.jpg'), blob, { contentType: 'image/jpeg' }); }
     }
   });
   onAuthStateChanged(auth, u => BB.Auth._onUser(u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null), e => BB.Auth._fail(e));

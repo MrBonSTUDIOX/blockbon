@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Block Bon — Administrator</title>
+<style>
+:root{--bg:#050b1f;--panel:#0b1a42;--line:#1f4aa8;--txt:#eaf1ff;--mut:#8fa8d8;--ok:#3ddc84;--bad:#ff5a68;--btn:#2f7bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:18px 0 8px;color:#9fc0ff;text-transform:uppercase;letter-spacing:.08em}
+main{max-width:1000px;margin:0 auto;padding:12px 16px 60px}
+button,input,select,textarea{font:inherit;color:var(--txt);background:#0d2257;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{background:var(--btn);border-color:#79b0ff;cursor:pointer}button.danger{background:#a8162b;border-color:#ff5a68}button.ghost{background:transparent}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.row>input{flex:1;min-width:160px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 8px;border-bottom:1px solid #16337a;text-align:left;vertical-align:top;word-break:break-word}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#123;border:1px solid var(--line)}.high{color:var(--bad);border-color:var(--bad)}.medium{color:#ffb15a;border-color:#ffb15a}.low{color:var(--mut)}
+.mut{color:var(--mut)}#msg{min-height:20px;margin:8px 0}.err{color:var(--bad)}.okc{color:var(--ok)}pre{white-space:pre-wrap;margin:0;font-size:12.5px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}nav button.on{background:#0f55d6;box-shadow:0 0 0 2px #79b0ff}
+</style>
+</head>
+<body>
+<header><h1>Block Bon — Administrator</h1><div><span id="who" class="mut"></span> <button id="out" class="ghost" hidden>Sign out</button></div></header>
+<main>
+  <div id="gate" class="card">
+    <p>Administrator access is granted by the server (a Firebase custom claim). Sign in with the official administrator Google account.</p>
+    <button id="in">Sign in with Google</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <div id="app" hidden>
+    <nav id="tabs"><button data-t="players" class="on">Players</button><button data-t="flags">Suspicious activity</button><button data-t="appeals">Appeals</button><button data-t="audit">Audit log</button><button data-t="integrity">Game integrity</button></nav>
+
+    <section id="t-players">
+      <div class="row"><input id="q" placeholder="Player ID (BB-XXXX-XXXX) or display name" maxlength="40"><button id="go">Search</button></div>
+      <div id="results"></div><div id="detail"></div>
+    </section>
+    <section id="t-flags" hidden><div class="row"><button id="fl-open">Open</button><button id="fl-res" class="ghost">Resolved</button></div><div id="flags"></div></section>
+    <section id="t-appeals" hidden><div class="row"><button id="ap-open">Open</button><button id="ap-res" class="ghost">Resolved</button></div><div id="appeals"></div></section>
+    <section id="t-audit" hidden><div class="row"><button id="au-go">Refresh</button></div><div id="audit"></div></section>
+    <section id="t-integrity" hidden>
+      <p class="mut">The game sends a fingerprint of its rule / virus code. Fingerprints you approve are "known good". After publishing a new version of the game, play it once and approve its fingerprint here (it appears under Suspicious activity as <b>modifiedLogic</b>).</p>
+      <div class="row"><input id="ih" placeholder="fingerprint (hex)"><button id="ia">Approve</button></div><div id="ilist"></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+/* Public Firebase web config (identifies the project; it is not a secret). All authority comes from the server-side custom claim. */
+const cfg = { apiKey: "AIzaSyCB1_eVE29KqU_0CURx1afKU_w7KcBsEIQ", authDomain: "blockbon.firebaseapp.com", projectId: "blockbon", storageBucket: "blockbon.firebasestorage.app", messagingSenderId: "896471154713", appId: "1:896471154713:web:fb519163146e69f3be6a88" };
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/', REGION = 'europe-west1';
+const $ = s => document.querySelector(s), msg = (t, bad) => { const m = $('#msg'); m.textContent = t || ''; m.className = bad ? 'err' : 'okc'; };
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e; };
+const when = ms => ms ? new Date(ms).toLocaleString() : '—';
+try {
+  const [{ initializeApp }, A, { getFunctions, httpsCallable }] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-functions.js')]);
+  const app = initializeApp(cfg), auth = A.getAuth(app), fns = getFunctions(app, REGION), call = httpsCallable(fns, 'admin'), claim = httpsCallable(fns, 'claimAdmin');
+  const api = async (op, data) => (await call(Object.assign({ op }, data || {}))).data;
+  $('#in').onclick = async () => { try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { msg('Sign-in failed: ' + (e.code || e.message), true); } };
+  $('#out').onclick = () => A.signOut(auth);
+  A.onAuthStateChanged(auth, async u => {
+    $('#app').hidden = true; $('#gate').hidden = !!u; $('#out').hidden = !u; $('#who').textContent = u ? u.email : '';
+    if (!u) return;
+    try {
+      let r = await u.getIdTokenResult(true);
+      if (r.claims.admin !== true) { msg('Requesting administrator rights from the server…'); await claim({}); r = await u.getIdTokenResult(true); }
+      if (r.claims.admin !== true) throw new Error('no claim');
+      msg(''); $('#app').hidden = false;
+    } catch (e) { msg('This account is not an administrator. Access denied by the server.', true); }
+  });
+
+  const tabs = ['players', 'flags', 'appeals', 'audit', 'integrity'];
+  $('#tabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; tabs.forEach(t => { $('#t-' + t).hidden = t !== b.dataset.t; }); [...$('#tabs').children].forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.t === 'flags') loadFlags('open'); if (b.dataset.t === 'appeals') loadAppeals('open'); if (b.dataset.t === 'audit') loadAudit(); if (b.dataset.t === 'integrity') loadIntegrity(); };
+  const guard = fn => async (...a) => { try { msg(''); return await fn(...a); } catch (e) { msg((e.message || e.code || 'error').replace(/^.*?:\s*/, ''), true); } };
+
+  const table = (head, rows) => { const t = el('table'); t.append(el('tr', {}, ...head.map(h => el('th', { textContent: h })))); rows.forEach(r => t.append(el('tr', {}, ...r.map(c => el('td', {}, c instanceof Node ? c : String(c == null ? '' : c)))))); return t; };
+  const tag = (txt, cls) => el('span', { className: 'tag ' + (cls || ''), textContent: txt });
+
+  // ---- players ----
+  $('#go').onclick = guard(async () => { const r = await api('search', { q: $('#q').value }); const box = $('#results'); box.textContent = ''; $('#detail').textContent = '';
+    if (!r.results.length) { box.append(el('p', { className: 'mut', textContent: 'No players found.' })); return; }
+    box.append(table(['Player ID', 'Name', 'Best', 'Trophies', 'Status', ''], r.results.map(p => [p.playerId, p.displayName, p.best, p.trophies, el('span', {}, p.banned ? tag('banned', 'high') : '', p.review ? tag('review', 'medium') : '', p.hidden ? tag('hidden') : ''), el('button', { textContent: 'Open', onclick: () => openPlayer(p.uid) })]))); });
+  $('#q').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+  const openPlayer = guard(async uid => {
+    const d = await api('player', { uid }), s = d.stats || {}, box = $('#detail'); box.textContent = '';
+    const card = el('div', { className: 'card' }); box.append(card);
+    card.append(el('h2', { textContent: d.profile.displayName + ' · ' + d.profile.playerId }));
+    card.append(el('p', { className: 'mut', textContent: 'Account: ' + d.uid + ' · e-mail (admin only): ' + (d.email || '—') + ' · hidden: ' + !!d.profile.hidden + ' · Player ID public: ' + (d.profile.showPlayerId !== false) }));
+    card.append(table(['Stat', 'Value'], [['Playtime', Math.floor((d.playSeconds || 0) / 3600) + ' h ' + Math.floor((d.playSeconds || 0) % 3600 / 60) + ' min'], ['Best / total', (s.best | 0) + ' / ' + (s.total | 0)], ['Wins / losses / games', (s.wins | 0) + ' / ' + (s.losses | 0) + ' / ' + (s.games | 0)], ['Trophies / level', (s.trophies | 0) + ' / ' + (s.level | 0)], ['Blocks placed / lines', (s.placed | 0) + ' / ' + (s.lines | 0)], ['Virus events seen', s.tel ? s.tel.events : 0], ['Review status', s.review ? 'UNDER REVIEW' : 'clear'], ['Hints granted (wallet)', d.wallet.granted], ['First seen / last submit', when(s.firstSeenAt) + ' / ' + when(s.lastSubmitAt)]]));
+    card.append(el('h2', { textContent: 'Ban status' }), el('p', { textContent: d.ban ? (d.ban.type === 'perm' ? 'Permanent' : 'Temporary until ' + when(d.ban.until)) + ' — ' + d.ban.reason + (d.ban.appealOpen ? ' (appeal open)' : '') : 'Not banned' }));
+    const f = (ph, id, w) => el('input', { placeholder: ph, id, maxLength: 300, style: w ? 'flex:' + w : '' });
+    const act = (label, fn, cls) => el('button', { textContent: label, className: cls || '', onclick: guard(async () => { await fn(); msg('Done: ' + label); openPlayer(uid); }) });
+    const text = f('Message / warning text', 'm-text', 3), amount = el('input', { type: 'number', min: 1, max: 100, value: 5, style: 'width:90px' }), reason = f('Reason (required for bans)', 'b-reason', 3), hours = el('input', { type: 'number', min: 1, max: 8760, value: 24, style: 'width:100px' });
+    card.append(el('h2', { textContent: 'Actions' }),
+      el('div', { className: 'row' }, text, act('Send message', () => api('message', { uid, text: text.value })), act('Send warning', () => api('message', { uid, text: text.value, kind: 'warning' }))),
+      el('div', { className: 'row' }, el('span', { textContent: 'Free hints:' }), amount, act('Give hints', () => api('hints', { uid, amount: +amount.value, reason: text.value, opId: crypto.randomUUID().replace(/-/g, '').slice(0, 24) }))),
+      el('div', { className: 'row' }, reason, el('span', { textContent: 'hours:' }), hours, act('Temporary ban', () => api('ban', { uid, type: 'temp', hours: +hours.value, reason: reason.value }), 'danger'), act('Permanent ban', () => api('ban', { uid, type: 'perm', reason: reason.value }), 'danger'), act('Unban', () => api('unban', { uid, note: reason.value }))),
+      el('div', { className: 'row' }, act('Clear review (restore leaderboard)', () => api('clearReview', { uid }))));
+    card.append(el('h2', { textContent: 'Ban history' }), table(['When', 'Action', 'Type', 'Reason', 'By'], d.banHistory.map(h => [when(h.at), h.action, h.type || '', h.reason || '', h.by])));
+    card.append(el('h2', { textContent: 'Flags' }), table(['Code', 'Severity', 'Count', 'Last', 'Status', 'Details'], d.flags.map(x => [x.code, tag(x.severity, x.severity), x.count, when(x.lastAt), x.status, JSON.stringify(x.details)])));
+    card.append(el('h2', { textContent: 'Appeals' }), table(['When', 'Status', 'Text'], d.appeals.map(x => [when(x.createdAt), x.status + (x.decision ? ' / ' + x.decision : ''), x.text])));
+  });
+
+  // ---- flags ----
+  $('#fl-open').onclick = () => loadFlags('open'); $('#fl-res').onclick = () => loadFlags('resolved');
+  const loadFlags = guard(async st => { const r = await api('flags', { status: st }), box = $('#flags'); box.textContent = ''; if (!r.flags.length) { box.append(el('p', { className: 'mut', textContent: 'Nothing here.' })); return; }
+    r.flags.sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)); box.append(table(['Player', 'Code', 'Severity', 'Count', 'Last', 'Details', ''], r.flags.map(x => {
+      const note = el('input', { placeholder: 'note', maxLength: 200 });
+      const dec = (decision, clear) => el('button', { textContent: decision === 'dismiss' ? (clear ? 'Dismiss + clear review' : 'Dismiss') : 'Confirm', className: decision === 'confirm' ? 'danger' : '', onclick: guard(async () => { await api('resolveFlag', { id: x.id, decision, note: note.value, clearReview: !!clear }); loadFlags(st); }) });
+      return [el('button', { className: 'ghost', textContent: x.playerId || x.uid, onclick: () => { $('#tabs button[data-t=players]').click(); openPlayer(x.uid); } }), x.code, tag(x.severity, x.severity), x.count, when(x.lastAt), el('pre', { textContent: JSON.stringify(x.details) }), st === 'open' ? el('div', {}, note, dec('dismiss', true), dec('dismiss', false), dec('confirm')) : (x.decision || '')]; }))); });
+  // ---- appeals ----
+  $('#ap-open').onclick = () => loadAppeals('open'); $('#ap-res').onclick = () => loadAppeals('resolved');
+  const loadAppeals = guard(async st => { const r = await api('appeals', { status: st }), box = $('#appeals'); box.textContent = ''; if (!r.appeals.length) { box.append(el('p', { className: 'mut', textContent: 'Nothing here.' })); return; }
+    box.append(table(['When', 'Player', 'Appeal', ''], r.appeals.map(a => { const note = el('input', { placeholder: 'note to player', maxLength: 200 }); const dec = (d, l, c) => el('button', { textContent: l, className: c || '', onclick: guard(async () => { await api('resolveAppeal', { id: a.id, decision: d, note: note.value }); loadAppeals(st); }) });
+      return [when(a.createdAt), el('button', { className: 'ghost', textContent: a.playerId || a.uid, onclick: () => { $('#tabs button[data-t=players]').click(); openPlayer(a.uid); } }), a.text, st === 'open' ? el('div', {}, note, dec('accept', 'Accept (unban)'), dec('reject', 'Reject', 'danger')) : (a.decision || '')]; }))); });
+  // ---- audit ----
+  $('#au-go').onclick = () => loadAudit();
+  const loadAudit = guard(async () => { const r = await api('audit', { limit: 200 }), box = $('#audit'); box.textContent = ''; box.append(table(['When', 'Admin', 'Action', 'Target', 'Details'], r.entries.map(e => [when(e.at), e.adminEmail, e.action, (e.target && (e.target.playerId || e.target.uid)) || '', JSON.stringify(e.details || {})]))); });
+  // ---- integrity ----
+  const loadIntegrity = guard(async () => { const r = await api('integrity', {}), box = $('#ilist'); box.textContent = ''; box.append(table(['Approved fingerprint', ''], r.approved.map(h => [h, el('button', { className: 'danger', textContent: 'Remove', onclick: guard(async () => { await api('integrity', { action: 'remove', hash: h }); loadIntegrity(); }) })]))); });
+  $('#ia').onclick = guard(async () => { await api('integrity', { action: 'approve', hash: $('#ih').value.trim() }); $('#ih').value = ''; loadIntegrity(); });
+} catch (e) { msg('Could not load Firebase: ' + (e.message || e), true); }
+</script>
+</body>
+</html>
